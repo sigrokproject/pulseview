@@ -19,6 +19,7 @@
 
 #include <cassert>
 #include <fstream>
+#include <utility>
 #include <vector>
 
 #include <QDebug>
@@ -127,12 +128,12 @@ void InputFile::open()
 
 	// open() should add the input device to the session but
 	// we can't open the device without sending some data first
-	f = new ifstream(file_name_, ios::binary);
+	std::unique_ptr<ifstream> file(new ifstream(file_name_, ios::binary));
 
 	vector<char> buffer(BufferSize);
 
-	f->read(buffer.data(), BufferSize);
-	const streamsize size = f->gcount();
+	file->read(buffer.data(), BufferSize);
+	const streamsize size = file->gcount();
 
 	if (size == 0)
 		throw QString("Failed to read file");
@@ -146,10 +147,12 @@ void InputFile::open()
 	}
 
 	session_->add_device(device_);
+	f = std::move(file);
 }
 
 void InputFile::close()
 {
+	f.reset();
 	if (session_)
 		session_->remove_devices();
 }
@@ -163,18 +166,19 @@ void InputFile::run()
 	if (!input_)
 		return;
 
-	if (!f) {
+	auto file = std::move(f);
+	if (!file) {
 		// Previous call to run() processed the entire file already
-		f = new ifstream(file_name_, ios::binary);
+		file.reset(new ifstream(file_name_, ios::binary));
 		input_->reset();
 	}
 
 	vector<char> buffer(BufferSize);
 
 	interrupt_ = false;
-	while (!interrupt_ && !f->eof()) {
-		f->read(buffer.data(), BufferSize);
-		const streamsize size = f->gcount();
+	while (!interrupt_ && !file->eof()) {
+		file->read(buffer.data(), BufferSize);
+		const streamsize size = file->gcount();
 		if (size == 0)
 			break;
 
@@ -185,9 +189,6 @@ void InputFile::run()
 	}
 
 	input_->end();
-
-	delete f;
-	f = nullptr;
 }
 
 void InputFile::stop()

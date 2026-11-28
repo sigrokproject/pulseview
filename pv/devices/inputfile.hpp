@@ -21,6 +21,8 @@
 #define PULSEVIEW_PV_DEVICES_INPUTFILE_HPP
 
 #include <atomic>
+#include <fstream>
+#include <memory>
 
 #include <libsigrokcxx/libsigrokcxx.hpp>
 
@@ -74,7 +76,7 @@ private:
 	map<string, Glib::VariantBase> options_;
 	shared_ptr<sigrok::Input> input_;
 
-	ifstream *f;
+	std::unique_ptr<ifstream> f;
 	atomic<bool> interrupt_;
 };
 
