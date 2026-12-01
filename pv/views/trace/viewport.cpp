@@ -545,9 +545,9 @@ void Viewport::paint_annotations(QPainter &p)
 	p.save();
 	p.setRenderHint(QPainter::Antialiasing, true);
 
-	// Keep the annotation lane background clean above the divider line
+	// Match the ruler background color above the divider line
 	p.fillRect(QRectF(0.0, 0.0, static_cast<double>(width()), View::AnnotationLaneHeight - 1.0),
-		palette().base());
+		palette().window());
 
 	// Subtle separator between annotation lane and D0
 	p.setPen(QPen(QColor(148, 163, 184, 70), 1.0));
@@ -576,7 +576,7 @@ void Viewport::paint_annotations(QPainter &p)
 		const bool hovered = (i == hovered_idx);
 		const bool selected = (ann.id == selected_annotation_id_);
 
-		const QRectF bar_rect(vx1, 5.0, max(2.0, vx2 - vx1), 4.0);
+		const QRectF bar_rect(vx1, 3.0, max(2.0, vx2 - vx1), 4.0);
 		if (selected)
 			p.setPen(QPen(QColor(250, 204, 21), 1.5));
 		else

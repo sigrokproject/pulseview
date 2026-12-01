@@ -704,10 +704,10 @@ void MainWindow::setup_menu_bar()
 	connect(quick_save_ws_shortcut, &QShortcut::activated,
 		this, &MainWindow::on_save_workspace_quick);
 
-	menu_action_save_current_session_ = file_menu->addAction(
-		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")), tr("Save Current Workspace S&ession..."));
-	menu_action_save_current_session_->setStatusTip(tr("Save the current session tab to a PulseView2 file (.pv2)"));
-	connect(menu_action_save_current_session_, &QAction::triggered, this, &MainWindow::on_save_current_session);
+	// menu_action_save_current_session_ = file_menu->addAction(
+	// 	QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")), tr("Save Current Workspace S&ession..."));
+	// menu_action_save_current_session_->setStatusTip(tr("Save the current session tab to a PulseView2 file (.pv2)"));
+	// connect(menu_action_save_current_session_, &QAction::triggered, this, &MainWindow::on_save_current_session);
 
 	file_menu->addSeparator();
 
