@@ -669,14 +669,16 @@ void Viewport::zoom_to_annotation(const QString &id)
 	if (it == annotations.end())
 		return;
 
-	const pv::util::Timestamp span =
-		view_.idle_time_map().to_display(it->end_time) -
-		view_.idle_time_map().to_display(it->start_time);
+	const pv::util::Timestamp disp_start = view_.idle_time_map().to_display(it->start_time);
+	const pv::util::Timestamp disp_end = view_.idle_time_map().to_display(it->end_time);
+	const pv::util::Timestamp span = disp_end - disp_start;
 	if (span <= 0)
 		return;
 
-	const double scale = (span / width()).convert_to<double>();
-	view_.set_scale_offset(scale, it->start_time);
+	const pv::util::Timestamp padded_span = span / 0.95;
+	const pv::util::Timestamp padded_start = disp_start - (padded_span - span) * 0.5;
+	const double scale = (padded_span / width()).convert_to<double>();
+	view_.set_scale_offset(scale, view_.idle_time_map().to_real(padded_start));
 }
 
 void Viewport::mousePressEvent(QMouseEvent *event)
