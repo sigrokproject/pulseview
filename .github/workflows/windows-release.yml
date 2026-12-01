@@ -263,7 +263,7 @@ jobs:
   publish-release:
     name: Publish Windows Release
     needs: build-windows
-    if: ${{ github.event_name == 'push' || (inputs.publish_release && inputs.release_tag != 'test-build') }}
+    if: ${{ github.event_name == 'push' || inputs.release_tag != 'test-build' }}
     runs-on: ubuntu-latest
 
     steps:
