@@ -711,35 +711,38 @@ void MainWindow::setup_menu_bar()
 
 	file_menu->addSeparator();
 
-	menu_action_open_ = file_menu->addAction(
-		QIcon::fromTheme("document-open", QIcon(":/icons/document-open.png")), tr("&Open Capture Data..."));
+	menu_action_open_ = new QAction(
+		QIcon::fromTheme("document-open", QIcon(":/icons/document-open.png")),
+		tr("Import &sigrok Capture (.sr)..."), this);
 	menu_action_open_->setShortcut(QKeySequence::Open);
-	menu_action_open_->setStatusTip(tr("Open a saved sigrok capture data file (.sr)"));
+	menu_action_open_->setStatusTip(tr("Import a saved sigrok capture data file (.sr) into a new tab"));
 	connect(menu_action_open_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
 			mb->action_open()->trigger();
 	});
 
-	menu_action_save_as_ = file_menu->addAction(
-		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")), tr("&Save Capture Data..."));
+	menu_action_save_as_ = new QAction(
+		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")),
+		tr("Export &sigrok Capture (.sr)..."), this);
 	menu_action_save_as_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
-	menu_action_save_as_->setStatusTip(tr("Save the current capture data as a .sr file"));
+	menu_action_save_as_->setStatusTip(tr("Export the active tab's capture data as a .sr file"));
 	connect(menu_action_save_as_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
 			mb->action_save_as()->trigger();
 	});
 
-	menu_action_save_selection_as_ = file_menu->addAction(
-		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")), tr("Save Selected Capture &Data..."));
+	menu_action_save_selection_as_ = new QAction(
+		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")),
+		tr("Export Selected &sigrok Capture (.sr)..."), this);
 	menu_action_save_selection_as_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_E));
-	menu_action_save_selection_as_->setStatusTip(tr("Save only the capture data between measurement cursors"));
+	menu_action_save_selection_as_->setStatusTip(tr("Export only the capture data between measurement cursors as a .sr file"));
 	connect(menu_action_save_selection_as_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
 			mb->action_save_selection_as()->trigger();
 	});
 
 	widgets::ImportMenu *const import_submenu = new widgets::ImportMenu(
-		file_menu, device_manager_.context());
+		file_menu, device_manager_.context(), {menu_action_open_});
 	import_submenu->setTitle(tr("&Import"));
 	import_submenu->setIcon(QIcon::fromTheme("document-open", QIcon(":/icons/document-open.png")));
 	connect(import_submenu, &widgets::ImportMenu::format_selected, this,
@@ -751,7 +754,8 @@ void MainWindow::setup_menu_bar()
 	file_menu->addMenu(menu_import_);
 
 	widgets::ExportMenu *const export_submenu = new widgets::ExportMenu(
-		file_menu, device_manager_.context());
+		file_menu, device_manager_.context(),
+		{menu_action_save_as_, menu_action_save_selection_as_});
 	export_submenu->setTitle(tr("&Export"));
 	export_submenu->setIcon(QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")));
 	connect(export_submenu, &widgets::ExportMenu::format_selected, this,
@@ -1510,9 +1514,9 @@ void MainWindow::on_help_shortcuts_triggered()
 		{tr("Ctrl+Shift+O"), tr("Open PulseView2 workspace / session (.pv2)")},
 		{tr("Ctrl+S"), tr("Save PulseView2 workspace (.pv2)")},
 		{tr("Ctrl+Shift+S"), tr("Save PulseView2 workspace as... (.pv2)")},
-		{tr("Ctrl+O"), tr("Open capture data (.sr)")},
-		{tr("Ctrl+E"), tr("Save capture data (.sr)")},
-		{tr("Ctrl+Shift+E"), tr("Save selected capture data (.sr)")},
+		{tr("Ctrl+O"), tr("Import sigrok capture (.sr)")},
+		{tr("Ctrl+E"), tr("Export sigrok capture (.sr)")},
+		{tr("Ctrl+Shift+E"), tr("Export selected sigrok capture (.sr)")},
 		{tr("Ctrl+F4 / Ctrl+W"), tr("Close current capture session tab")},
 		{tr("Ctrl+Q"), tr("Quit PulseView2")},
 		{tr("Mouse Wheel / + / = / - / Up / Down"), tr("Zoom in / out on time axis")},

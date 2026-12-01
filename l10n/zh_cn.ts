@@ -219,6 +219,21 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::MainWindow</name>
     <message>
+        <location filename="../pv/mainwindow.cpp" line="716"/>
+        <source>Import &amp;sigrok Capture (.sr)...</source>
+        <translation>导入 &amp;sigrok 捕获 (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="726"/>
+        <source>Export &amp;sigrok Capture (.sr)...</source>
+        <translation>导出 &amp;sigrok 捕获 (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="735"/>
+        <source>Export Selected &amp;sigrok Capture (.sr)...</source>
+        <translation>导出选定的 &amp;sigrok 捕获 (.sr)...</translation>
+    </message>
+    <message>
         <location filename="../pv/mainwindow.cpp" line="1338"/>
         <location filename="../pv/mainwindow.cpp" line="1379"/>
         <source>Overwrite Saved Annotations?</source>
@@ -2390,6 +2405,16 @@ Make sure the device is plugged in and try again.</source>
 </context>
 <context>
     <name>pv::toolbars::MainBar</name>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="977"/>
+        <source>Export Active Tab Only</source>
+        <translation>仅导出当前标签页</translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="978"/>
+        <source>This will only export the active capture tab. PulseView2 additions such as annotations will not be saved.</source>
+        <translation>仅会导出当前活动的捕获标签页。注释等 PulseView2 附加内容不会被保存。</translation>
+    </message>
     <message>
         <location filename="../pv/toolbars/mainbar.cpp" line="171"/>
         <source>New &amp;View</source>

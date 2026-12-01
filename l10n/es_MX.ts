@@ -219,6 +219,21 @@ Se guardó un formulario legible para humanosen el disco y fue escrito en el log
 <context>
     <name>pv::MainWindow</name>
     <message>
+        <location filename="../pv/mainwindow.cpp" line="716"/>
+        <source>Import &amp;sigrok Capture (.sr)...</source>
+        <translation>Importar captura &amp;sigrok (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="726"/>
+        <source>Export &amp;sigrok Capture (.sr)...</source>
+        <translation>Exportar captura &amp;sigrok (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="735"/>
+        <source>Export Selected &amp;sigrok Capture (.sr)...</source>
+        <translation>Exportar captura &amp;sigrok seleccionada (.sr)...</translation>
+    </message>
+    <message>
         <location filename="../pv/mainwindow.cpp" line="1338"/>
         <location filename="../pv/mainwindow.cpp" line="1379"/>
         <source>Overwrite Saved Annotations?</source>
@@ -2391,6 +2406,16 @@ Make sure the device is plugged in and try again.</source>
 </context>
 <context>
     <name>pv::toolbars::MainBar</name>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="977"/>
+        <source>Export Active Tab Only</source>
+        <translation>Exportar solo la pestaña activa</translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="978"/>
+        <source>This will only export the active capture tab. PulseView2 additions such as annotations will not be saved.</source>
+        <translation>Solo se exportará la pestaña de captura activa. Las adiciones de PulseView2 como las anotaciones no se guardarán.</translation>
+    </message>
     <message>
         <location filename="../pv/toolbars/mainbar.cpp" line="171"/>
         <source>New &amp;View</source>

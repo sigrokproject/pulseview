@@ -972,6 +972,15 @@ void MainBar::export_file(shared_ptr<OutputFormat> format, bool selection_only, 
 		sample_range = make_pair(0, 0);
 	}
 
+	if (QMessageBox::information(
+			this,
+			tr("Export Active Tab Only"),
+			tr("This will only export the active capture tab. "
+			   "PulseView2 additions such as annotations will not be saved."),
+			QMessageBox::Ok | QMessageBox::Cancel,
+			QMessageBox::Ok) != QMessageBox::Ok)
+		return;
+
 	// Construct the filter
 	const vector<string> exts = format->extensions();
 	QString filter = tr("%1 files ").arg(
