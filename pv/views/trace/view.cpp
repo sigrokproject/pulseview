@@ -35,6 +35,7 @@
 #include <QElapsedTimer>
 #include <QEvent>
 #include <QFontMetrics>
+#include <QInputDialog>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QScrollBar>
@@ -240,6 +241,9 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 
 	zoom_in_shortcut_2_ = new QShortcut(QKeySequence(Qt::Key_Up), this,
 		SLOT(on_zoom_in_shortcut_triggered()), nullptr, Qt::WidgetWithChildrenShortcut);
+	zoom_in_shortcut_3_ = new QShortcut(QKeySequence(Qt::Key_Equal), this,
+		SLOT(on_zoom_in_shortcut_triggered()), nullptr, Qt::WidgetWithChildrenShortcut);
+	zoom_in_shortcut_3_->setAutoRepeat(false);
 	zoom_out_shortcut_2_ = new QShortcut(QKeySequence(Qt::Key_Down), this,
 		SLOT(on_zoom_out_shortcut_triggered()), nullptr, Qt::WidgetWithChildrenShortcut);
 
@@ -250,6 +254,25 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 	end_shortcut_ = new QShortcut(QKeySequence(Qt::Key_End), this,
 		SLOT(on_scroll_to_end_shortcut_triggered()), nullptr, Qt::WidgetWithChildrenShortcut);
 	end_shortcut_->setAutoRepeat(false);
+
+	auto pan_by_fraction = [this](double frac) {
+		const int w = viewport_ ? viewport_->width() : 0;
+		if (w <= 0)
+			return;
+		set_scale_offset(scale_, pixel_to_time(w * frac));
+	};
+	pan_left_shortcut_ = new QShortcut(QKeySequence(Qt::Key_Left), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(pan_left_shortcut_, &QShortcut::activated, this, [=]{ pan_by_fraction(-0.1); });
+	pan_right_shortcut_ = new QShortcut(QKeySequence(Qt::Key_Right), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(pan_right_shortcut_, &QShortcut::activated, this, [=]{ pan_by_fraction(0.1); });
+	pan_fast_left_shortcut_ = new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Left), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(pan_fast_left_shortcut_, &QShortcut::activated, this, [=]{ pan_by_fraction(-0.5); });
+	pan_fast_right_shortcut_ = new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Right), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(pan_fast_right_shortcut_, &QShortcut::activated, this, [=]{ pan_by_fraction(0.5); });
 
 	grab_ruler_left_shortcut_ = new QShortcut(QKeySequence(Qt::Key_1), this,
 		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
@@ -273,6 +296,21 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 				show_cursors(false);
 		});
 	cancel_grab_shortcut_->setAutoRepeat(false);
+
+	add_annotation_shortcut_ = new QShortcut(QKeySequence(Qt::Key_A), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(add_annotation_shortcut_, &QShortcut::activated,
+		this, [=]{
+			if (!show_cursors_ || !cursors_)
+				return;
+			bool ok = false;
+			const QString text = QInputDialog::getMultiLineText(
+				this, tr("Add Annotation"), tr("Annotation:"), QString(), &ok);
+			if (ok && !text.trimmed().isEmpty())
+				session_.add_annotation(
+					cursors_->first()->time(), cursors_->second()->time(), text.trimmed());
+		});
+	add_annotation_shortcut_->setAutoRepeat(false);
 
 	// Trigger the initial event manually. The default device has signals
 	idle_scan_timer_.setInterval(0);

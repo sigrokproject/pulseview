@@ -185,7 +185,7 @@ MainBar::MainBar(Session &session, QWidget *parent, pv::views::trace::View *view
 	action_save_as_->setText(tr("&Save Capture Data..."));
 	action_save_as_->setIcon(QIcon::fromTheme("document-save-as",
 		QIcon(":/icons/document-save-as.png")));
-	action_save_as_->setToolTip(tr("Save Capture Data (.sr) (Ctrl+S)"));
+	action_save_as_->setToolTip(tr("Save Capture Data (.sr) (Ctrl+E)"));
 	action_save_as_->setStatusTip(tr("Save the current capture data as a .sr file"));
 	connect(action_save_as_, SIGNAL(triggered(bool)),
 		this, SLOT(on_actionSaveAs_triggered()));

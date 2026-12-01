@@ -699,6 +699,11 @@ void MainWindow::setup_menu_bar()
 	menu_action_save_workspace_->setStatusTip(tr("Save all open sessions to a PulseView2 workspace file (.pv2)"));
 	connect(menu_action_save_workspace_, &QAction::triggered, this, &MainWindow::on_save_workspace);
 
+	QShortcut *const quick_save_ws_shortcut = new QShortcut(QKeySequence::Save, this);
+	quick_save_ws_shortcut->setAutoRepeat(false);
+	connect(quick_save_ws_shortcut, &QShortcut::activated,
+		this, &MainWindow::on_save_workspace_quick);
+
 	menu_action_save_current_session_ = file_menu->addAction(
 		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")), tr("Save Current Workspace S&ession..."));
 	menu_action_save_current_session_->setStatusTip(tr("Save the current session tab to a PulseView2 file (.pv2)"));
@@ -717,7 +722,7 @@ void MainWindow::setup_menu_bar()
 
 	menu_action_save_as_ = file_menu->addAction(
 		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")), tr("&Save Capture Data..."));
-	menu_action_save_as_->setShortcut(QKeySequence::Save);
+	menu_action_save_as_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
 	menu_action_save_as_->setStatusTip(tr("Save the current capture data as a .sr file"));
 	connect(menu_action_save_as_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
@@ -726,7 +731,7 @@ void MainWindow::setup_menu_bar()
 
 	menu_action_save_selection_as_ = file_menu->addAction(
 		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")), tr("Save Selected Capture &Data..."));
-	menu_action_save_selection_as_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
+	menu_action_save_selection_as_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_E));
 	menu_action_save_selection_as_->setStatusTip(tr("Save only the capture data between measurement cursors"));
 	connect(menu_action_save_selection_as_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
@@ -784,7 +789,7 @@ void MainWindow::setup_menu_bar()
 	});
 
 	menu_action_reconnect_ = capture_menu->addAction(icon_reload_, tr("&Reconnect Last Device"));
-	menu_action_reconnect_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
+	menu_action_reconnect_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
 	menu_action_reconnect_->setStatusTip(tr("Rescan and reconnect to the last used hardware device"));
 	connect(menu_action_reconnect_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar()) {
@@ -1500,25 +1505,36 @@ void MainWindow::on_help_shortcuts_triggered()
 
 	const QList<QPair<QString, QString>> rows = {
 		{tr("Space"), tr("Start / Stop acquisition (or reload file)")},
-		{tr("Ctrl+Shift+R"), tr("Reconnect to last used hardware device")},
+		{tr("Ctrl+R"), tr("Reconnect to last used hardware device")},
 		{tr("Ctrl+N"), tr("New capture session tab")},
 		{tr("Ctrl+Shift+O"), tr("Open PulseView2 workspace / session (.pv2)")},
-		{tr("Ctrl+Shift+S"), tr("Save PulseView2 workspace (.pv2)")},
+		{tr("Ctrl+S"), tr("Save PulseView2 workspace (.pv2)")},
+		{tr("Ctrl+Shift+S"), tr("Save PulseView2 workspace as... (.pv2)")},
 		{tr("Ctrl+O"), tr("Open capture data (.sr)")},
-		{tr("Ctrl+S"), tr("Save capture data (.sr)")},
-		{tr("Ctrl+R"), tr("Save selected capture data (.sr)")},
+		{tr("Ctrl+E"), tr("Save capture data (.sr)")},
+		{tr("Ctrl+Shift+E"), tr("Save selected capture data (.sr)")},
 		{tr("Ctrl+F4 / Ctrl+W"), tr("Close current capture session tab")},
 		{tr("Ctrl+Q"), tr("Quit PulseView2")},
-		{tr("Mouse Wheel / + / -"), tr("Zoom in / out on time axis")},
+		{tr("Mouse Wheel / + / = / - / Up / Down"), tr("Zoom in / out on time axis")},
+		{tr("Left / Right (Shift + Left / Right)"), tr("Pan horizontally along time axis (fast with Shift)")},
+		{tr("Home / End"), tr("Jump to start / end of capture")},
 		{tr("Shift + Wheel / Drag"), tr("Pan horizontally along time axis")},
 		{tr("Ctrl + Wheel"), tr("Scroll vertically through channels")},
+		{tr("Ctrl + + / = / - / 0"), tr("Increase / decrease / reset channel height")},
 		{tr("F"), tr("Zoom to Fit entire capture")},
 		{tr("C"), tr("Show / Hide measurement cursors")},
+		{tr("Shift + Drag"), tr("Select time range with measurement cursors")},
+		{tr("Esc"), tr("Clear cursor range selection (or cancel cursor grab)")},
+		{tr("1 / 2"), tr("Grab left / right measurement cursor")},
+		{tr("A"), tr("Add time-slice annotation on active cursor range")},
+		{tr("Delete"), tr("Delete selected annotation, signal, decoder, or flag")},
 		{tr("D"), tr("Add protocol decoder")},
+		{tr("Ctrl+Shift+D"), tr("Open decoder table")},
 		{tr("M"), tr("Add math waveform channel")},
+		{tr("Ctrl+G / Ctrl+U"), tr("Group / ungroup selected channels")},
 		{tr("S"), tr("Toggle sticky scrolling")},
 		{tr("."), tr("Toggle sampling point markers")},
-		{tr("G"), tr("Toggle analog minor grid")},
+		{tr("G"), tr("Toggle analog minor grid (analog channels)")},
 		{tr("B"), tr("Toggle colored signal backgrounds")},
 	};
 
@@ -1948,6 +1964,9 @@ void MainWindow::save_workspace_dialog(bool full_workspace)
 		return;
 	}
 
+	if (full_workspace)
+		current_workspace_path_ = file_path;
+
 	settings.setValue("MainWindow/WorkspaceDirectory", QFileInfo(file_path).absolutePath());
 	statusBar()->showMessage(tr("Saved workspace to %1").arg(QFileInfo(file_path).fileName()), 5000);
 }
@@ -1955,6 +1974,44 @@ void MainWindow::save_workspace_dialog(bool full_workspace)
 void MainWindow::on_save_workspace()
 {
 	save_workspace_dialog(true);
+}
+
+void MainWindow::on_save_workspace_quick()
+{
+	if (sessions_.empty())
+		return;
+
+	if (current_workspace_path_.isEmpty()) {
+		save_workspace_dialog(true);
+		return;
+	}
+
+	std::vector<shared_ptr<Session>> target_sessions;
+	int active_idx = 0;
+	int idx = 0;
+	const shared_ptr<Session> current = active_session();
+	for (const shared_ptr<Session> &s : sessions_) {
+		if (s == current)
+			active_idx = idx;
+		target_sessions.push_back(s);
+		++idx;
+	}
+
+	QApplication::setOverrideCursor(Qt::WaitCursor);
+	QString error;
+	const bool ok = workspace::save_workspace(
+		current_workspace_path_, device_manager_, target_sessions, active_idx,
+		true, true, &error);
+	QApplication::restoreOverrideCursor();
+
+	if (!ok) {
+		QMessageBox::critical(this, tr("Save Workspace Failed"),
+			error.isEmpty() ? tr("Failed to save workspace file.") : error);
+		return;
+	}
+
+	statusBar()->showMessage(
+		tr("Saved workspace to %1").arg(QFileInfo(current_workspace_path_).fileName()), 5000);
 }
 
 void MainWindow::on_save_current_session()
@@ -1995,6 +2052,7 @@ void MainWindow::on_open_workspace()
 		std::vector<shared_ptr<Session>> existing(sessions_.begin(), sessions_.end());
 		for (const shared_ptr<Session> &s : existing)
 			remove_session(s);
+		current_workspace_path_ = file_path;
 	}
 
 	std::vector<shared_ptr<Session>> created;
