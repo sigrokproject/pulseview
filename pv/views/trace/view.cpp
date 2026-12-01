@@ -1614,11 +1614,12 @@ void View::adjust_top_margin()
 	assert(viewport_);
 
 	const pair<int, int> extents = v_extents();
-	const int top_margin = owner_visual_v_offset() + extents.first;
+	const int min_offset = extents.first - AnnotationLaneHeight;
+	const int top_margin = owner_visual_v_offset() + min_offset;
 
-	// Never leave empty space above the first trace
+	// Never leave empty space above the annotation lane
 	if (top_margin > 0)
-		set_v_offset(extents.first);
+		set_v_offset(min_offset);
 }
 
 void View::update_scroll()
@@ -1657,22 +1658,23 @@ void View::update_scroll()
 
 	updating_scroll_ = false;
 
-	// Set the vertical scrollbar: keep traces flush with the top and only
-	// enable scrolling when total trace height exceeds viewport height.
+	// Set the vertical scrollbar: keep traces below the annotation lane and only
+	// enable scrolling when total height exceeds viewport height.
 	vscrollbar->setPageStep(areaSize.height());
 	vscrollbar->setSingleStep(max(1, areaSize.height() / 8));
 
 	const pair<int, int> extents = v_extents();
 
 	if (extents.first != extents.second) {
-		const int trace_height = extents.second - extents.first;
-		const int max_offset = max(extents.first,
+		const int min_offset = extents.first - AnnotationLaneHeight;
+		const int trace_height = extents.second - min_offset;
+		const int max_offset = max(min_offset,
 			extents.second - areaSize.height());
 
-		vscrollbar->setRange(extents.first, max_offset);
+		vscrollbar->setRange(min_offset, max_offset);
 
 		if (areaSize.height() >= trace_height)
-			set_v_offset(extents.first);
+			set_v_offset(min_offset);
 	} else {
 		vscrollbar->setRange(0, 0);
 	}
@@ -1693,8 +1695,8 @@ void View::set_scroll_default()
 	assert(viewport_);
 
 	const pair<int, int> extents = v_extents();
-	// Always keep the first trace flush with the top under the time ruler
-	set_v_offset(extents.first);
+	// Keep the first trace below the annotation lane under the time ruler
+	set_v_offset(extents.first - AnnotationLaneHeight);
 }
 
 void View::adjust_channel_height(int delta_steps)
