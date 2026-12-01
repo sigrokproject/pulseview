@@ -267,7 +267,7 @@ int main(int argc, char *argv[])
 		case 'l':
 		{
 			const int loglevel = atoi(optarg);
-			if (loglevel < 0 || loglevel > 5) {
+            if ((loglevel < 0) || (loglevel > 5)) {
 				qDebug() << "ERROR: invalid log level spec.";
 				break;
 			}
