@@ -64,6 +64,7 @@ namespace workspace {
 namespace {
 
 constexpr const char *ManifestName = "pulseview.json";
+constexpr const char *AnnotationsName = "annotations.json";
 constexpr const char *FormatId = "pulseview2-workspace";
 constexpr int FormatVersion = 1;
 constexpr zip_uint64_t MaxManifestBytes = 32 * 1024 * 1024;
