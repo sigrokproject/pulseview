@@ -38,6 +38,7 @@
 #include <QJsonValue>
 #include <QSettings>
 #include <QStringList>
+#include <QUuid>
 #include <QVariant>
 
 #include <pv/devicemanager.hpp>
