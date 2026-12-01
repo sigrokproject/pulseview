@@ -224,6 +224,22 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::MainWindow</name>
     <message>
+        <location filename="../pv/mainwindow.cpp" line="1338"/>
+        <location filename="../pv/mainwindow.cpp" line="1379"/>
+        <source>Overwrite Saved Annotations?</source>
+        <translation>Gespeicherte Annotationen überschreiben?</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1339"/>
+        <location filename="../pv/mainwindow.cpp" line="1380"/>
+        <source>This capture has saved annotations that will be lost if you proceed.
+
+Consider creating a new session tab to keep this capture and its annotations.</source>
+        <translation>Diese Aufzeichnung enthält gespeicherte Annotationen, die beim Fortfahren verloren gehen.
+
+Erstellen Sie ggf. einen neuen Sitzungs-Tab, um diese Aufzeichnung und ihre Annotationen zu behalten.</translation>
+    </message>
+    <message>
         <location filename="../pv/mainwindow.cpp" line="100"/>
         <source>PulseView2</source>
         <translation type="unfinished"></translation>

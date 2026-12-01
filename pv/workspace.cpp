@@ -345,6 +345,7 @@ bool save_workspace(const QString &file_path,
 	}
 
 	QJsonArray sessions_array;
+	QJsonArray annotations_sessions_array;
 	vector<std::pair<QString, QString>> staged_captures; // (zip_member_name, local_path)
 
 	for (size_t i = 0; i < sessions.size(); ++i) {
@@ -366,6 +367,7 @@ bool save_workspace(const QString &file_path,
 		}
 
 		// Optionally save capture data (.sr) into the archive
+		QString capture_member;
 		if (include_capture_data && srzip_format && session->captured_segment_count() > 0) {
 			const QString local_sr = stage_dir.filePath(QString("session_%1.sr").arg(i));
 			const bool multi_segment = (session->captured_segment_count() > 1);
@@ -374,9 +376,9 @@ bool save_workspace(const QString &file_path,
 			if (store.start()) {
 				store.wait();
 				if (store.error().isEmpty() && QFileInfo::exists(local_sr)) {
-					const QString member = QString("captures/session_%1.sr").arg(i);
-					staged_captures.emplace_back(member, local_sr);
-					sess_obj.insert("capture_data", member);
+					capture_member = QString("captures/session_%1.sr").arg(i);
+					staged_captures.emplace_back(capture_member, local_sr);
+					sess_obj.insert("capture_data", capture_member);
 				} else if (!store.error().isEmpty()) {
 					if (error_out)
 						*error_out = QObject::tr("Failed saving capture data for %1: %2")
@@ -384,6 +386,26 @@ bool save_workspace(const QString &file_path,
 					return false;
 				}
 			}
+		}
+
+		const auto &anns = session->annotations();
+		if (!anns.empty()) {
+			QJsonArray ann_arr;
+			for (const auto &ann : anns) {
+				QJsonObject ann_obj;
+				ann_obj.insert("id", ann.id);
+				ann_obj.insert("start_time", QString::fromStdString(ann.start_time.str()));
+				ann_obj.insert("end_time", QString::fromStdString(ann.end_time.str()));
+				ann_obj.insert("text", ann.text);
+				ann_arr.append(ann_obj);
+			}
+			QJsonObject ann_sess;
+			ann_sess.insert("session_index", static_cast<int>(sessions_array.size()));
+			ann_sess.insert("session_name", session->name());
+			if (!capture_member.isEmpty())
+				ann_sess.insert("capture_data", capture_member);
+			ann_sess.insert("annotations", ann_arr);
+			annotations_sessions_array.append(ann_sess);
 		}
 
 		sessions_array.append(sess_obj);
@@ -397,6 +419,14 @@ bool save_workspace(const QString &file_path,
 	root.insert("sessions", sessions_array);
 
 	const QByteArray manifest_bytes = QJsonDocument(root).toJson(QJsonDocument::Indented);
+
+	QByteArray annotations_bytes;
+	if (!annotations_sessions_array.isEmpty()) {
+		QJsonObject ann_root;
+		ann_root.insert("version", 1);
+		ann_root.insert("sessions", annotations_sessions_array);
+		annotations_bytes = QJsonDocument(ann_root).toJson(QJsonDocument::Indented);
+	}
 
 	// Write to a temporary zip file first, then atomically replace destination
 	const QString temp_zip_path = file_path + ".tmp";
@@ -427,6 +457,25 @@ bool save_workspace(const QString &file_path,
 		return false;
 	}
 	zip_set_file_compression(zip.get(), static_cast<zip_uint64_t>(manifest_idx), ZIP_CM_DEFLATE, 6);
+
+	// Add annotations.json (DEFLATE compressed) if any session has annotations
+	if (!annotations_bytes.isEmpty()) {
+		zip_source_t *ann_src = zip_source_buffer(zip.get(),
+			annotations_bytes.constData(), static_cast<zip_uint64_t>(annotations_bytes.size()), 0);
+		if (!ann_src) {
+			if (error_out)
+				*error_out = QObject::tr("Failed to stage workspace annotations.");
+			return false;
+		}
+		const zip_int64_t ann_idx = zip_file_add(zip.get(), AnnotationsName, ann_src, ZIP_FL_OVERWRITE);
+		if (ann_idx < 0) {
+			zip_source_free(ann_src);
+			if (error_out)
+				*error_out = QObject::tr("Failed to add workspace annotations to archive.");
+			return false;
+		}
+		zip_set_file_compression(zip.get(), static_cast<zip_uint64_t>(ann_idx), ZIP_CM_DEFLATE, 6);
+	}
 
 	// Add captured .sr files (stored uncompressed inside outer ZIP since .sr is already a ZIP)
 	for (const auto &entry : staged_captures) {
@@ -556,8 +605,71 @@ bool load_workspace(const QString &file_path, WorkspaceData &out, QString *error
 		out.sessions.push_back(std::move(sdata));
 	}
 
+	// Optionally read annotations.json if present in the archive
+	zip_stat_t ann_st;
+	zip_stat_init(&ann_st);
+	if (zip_stat(zip.get(), AnnotationsName, 0, &ann_st) == 0) {
+		QByteArray ann_bytes;
+		if (read_zip_entry(zip.get(), AnnotationsName, ann_bytes, MaxManifestBytes, error_out)) {
+			const QJsonDocument ann_doc = QJsonDocument::fromJson(ann_bytes);
+			if (ann_doc.isObject()) {
+				const QJsonArray ann_sessions = ann_doc.object().value("sessions").toArray();
+				for (const QJsonValue &sval : ann_sessions) {
+					if (!sval.isObject())
+						continue;
+					const QJsonObject ann_sess = sval.toObject();
+					const int idx = ann_sess.value("session_index").toInt(-1);
+					if (idx < 0 || idx >= static_cast<int>(out.sessions.size()))
+						continue;
+
+					const QJsonArray ann_arr = ann_sess.value("annotations").toArray();
+					for (const QJsonValue &aval : ann_arr) {
+						if (!aval.isObject())
+							continue;
+						const QJsonObject aobj = aval.toObject();
+						WorkspaceAnnotationData adata;
+						adata.id = aobj.value("id").toString();
+						adata.start_time = aobj.value("start_time").toString();
+						adata.end_time = aobj.value("end_time").toString();
+						adata.text = aobj.value("text").toString();
+						if (!adata.start_time.isEmpty() && !adata.end_time.isEmpty())
+							out.sessions[static_cast<size_t>(idx)].annotations.push_back(std::move(adata));
+					}
+				}
+			}
+		}
+	}
+
 	out.temp_dir = std::move(temp_dir);
 	return !out.sessions.empty();
+}
+
+void apply_session_annotations(Session &session,
+	const std::vector<WorkspaceAnnotationData> &annotations)
+{
+	if (annotations.empty())
+		return;
+
+	std::vector<Session::TimeAnnotation> restored;
+	restored.reserve(annotations.size());
+	for (const auto &a : annotations) {
+		try {
+			util::Timestamp t0(a.start_time.toStdString());
+			util::Timestamp t1(a.end_time.toStdString());
+			if (t1 < t0)
+				std::swap(t0, t1);
+			restored.push_back(Session::TimeAnnotation{
+				a.id.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : a.id,
+				t0,
+				t1,
+				a.text
+			});
+		} catch (...) {
+			// Skip malformed timestamp entries
+		}
+	}
+	if (!restored.empty())
+		session.set_annotations(std::move(restored));
 }
 
 void apply_session_setup(Session &session, const QJsonObject &setup)

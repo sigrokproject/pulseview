@@ -219,6 +219,22 @@ Se guardó un formulario legible para humanosen el disco y fue escrito en el log
 <context>
     <name>pv::MainWindow</name>
     <message>
+        <location filename="../pv/mainwindow.cpp" line="1338"/>
+        <location filename="../pv/mainwindow.cpp" line="1379"/>
+        <source>Overwrite Saved Annotations?</source>
+        <translation>¿Sobrescribir las anotaciones guardadas?</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1339"/>
+        <location filename="../pv/mainwindow.cpp" line="1380"/>
+        <source>This capture has saved annotations that will be lost if you proceed.
+
+Consider creating a new session tab to keep this capture and its annotations.</source>
+        <translation>Esta captura tiene anotaciones guardadas que se perderán si continúa.
+
+Considere crear una nueva pestaña de sesión para conservar esta captura y sus anotaciones.</translation>
+    </message>
+    <message>
         <location filename="../pv/mainwindow.cpp" line="417"/>
         <source>Decoder Selector</source>
         <translation>Selección de decodificador</translation>

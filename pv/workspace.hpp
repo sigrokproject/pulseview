@@ -35,6 +35,13 @@ namespace devices {
 class Device;
 } // namespace devices
 
+struct WorkspaceAnnotationData {
+	QString id;
+	QString start_time;
+	QString end_time;
+	QString text;
+};
+
 struct WorkspaceSessionData {
 	QString name;
 	QString device_type;
@@ -51,6 +58,7 @@ struct WorkspaceSessionData {
 	bool continuous = false;
 	QString capture_file_path;
 	QJsonObject setup;
+	std::vector<WorkspaceAnnotationData> annotations;
 };
 
 struct WorkspaceData {
@@ -86,6 +94,12 @@ bool load_workspace(const QString &file_path,
  * Applies the JSON setup object from a .pv2 entry to a Session.
  */
 void apply_session_setup(Session &session, const QJsonObject &setup);
+
+/**
+ * Applies saved time-slice annotations from a .pv2 entry to a Session.
+ */
+void apply_session_annotations(Session &session,
+	const std::vector<WorkspaceAnnotationData> &annotations);
 
 /**
  * Applies saved hardware acquisition settings (samplerate, limits, continuous)

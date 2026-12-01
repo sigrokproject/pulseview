@@ -31,10 +31,21 @@
 #include <pv/data/logicsegment.hpp>
 #include <pv/data/signalbase.hpp>
 #include <pv/session.hpp>
+#include <pv/widgets/popup.hpp>
 
+#include <QApplication>
+#include <QContextMenuEvent>
 #include <QFontMetrics>
+#include <QHBoxLayout>
+#include <QInputDialog>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QMenu>
 #include <QMouseEvent>
+#include <QPushButton>
 #include <QScreen>
+#include <QShortcut>
+#include <QVBoxLayout>
 #include <QWindow>
 
 #include <QDebug>
@@ -87,14 +98,20 @@ shared_ptr<ViewItem> Viewport::get_mouse_over_item(const QPoint &pt)
 
 void Viewport::item_hover(const shared_ptr<ViewItem> &item, QPoint pos)
 {
-	if (item && item->is_draggable(pos))
+	if (annotation_index_at(pos) >= 0)
+		setCursor(Qt::PointingHandCursor);
+	else if (item && item->is_draggable(pos))
 		setCursor(dynamic_pointer_cast<ViewItem>(item) ?
 			Qt::SizeHorCursor : Qt::SizeVerCursor);
 	else
 		unsetCursor();
 
-	hover_pos_ = pos;
-	hover_active_ = true;
+	if (rect().contains(pos)) {
+		hover_pos_ = pos;
+		hover_active_ = true;
+	} else {
+		hover_active_ = false;
+	}
 	update();
 }
 
@@ -232,6 +249,8 @@ void Viewport::paintEvent(QPaintEvent*)
 			p.drawLine(QPointF(x2, 0), QPointF(x2, height()));
 		}
 	}
+	paint_annotations(p);
+
 	if (hover_measurements_enabled_ && hover_active_ && drag_offset_ == boost::none)
 		paint_hover_measurement(p);
 
@@ -240,11 +259,11 @@ void Viewport::paintEvent(QPaintEvent*)
 
 void Viewport::leaveEvent(QEvent *event)
 {
+	ViewWidget::leaveEvent(event);
 	if (hover_active_) {
 		hover_active_ = false;
 		update();
 	}
-	ViewWidget::leaveEvent(event);
 }
 
 namespace {
@@ -277,6 +296,9 @@ QString format_duration_si(double sec)
 
 void Viewport::paint_hover_measurement(QPainter &p)
 {
+	if (!rect().contains(hover_pos_))
+		return;
+
 	// Find the logic signal row under the cursor
 	shared_ptr<LogicSignal> hovered_sig;
 	int row_top = 0, row_bottom = 0;
@@ -495,14 +517,280 @@ void Viewport::paint_hover_measurement(QPainter &p)
 	p.restore();
 }
 
+int Viewport::annotation_index_at(const QPoint &pt) const
+{
+	if (pt.y() < 0 || pt.y() >= View::AnnotationLaneHeight)
+		return -1;
+
+	const auto &annotations = view_.session().annotations();
+	for (int i = static_cast<int>(annotations.size()) - 1; i >= 0; --i) {
+		const auto &ann = annotations[i];
+		double x1 = view_.time_to_pixel(ann.start_time);
+		double x2 = view_.time_to_pixel(ann.end_time);
+		if (x2 < x1)
+			std::swap(x1, x2);
+		if (x2 - x1 < 6.0) {
+			const double cx = 0.5 * (x1 + x2);
+			x1 = cx - 3.0;
+			x2 = cx + 3.0;
+		}
+		if (pt.x() >= x1 && pt.x() <= x2)
+			return i;
+	}
+	return -1;
+}
+
+void Viewport::paint_annotations(QPainter &p)
+{
+	p.save();
+	p.setRenderHint(QPainter::Antialiasing, true);
+
+	// Subtle separator between annotation lane and D0
+	p.setPen(QPen(QColor(148, 163, 184, 70), 1.0));
+	p.drawLine(QPointF(0.0, View::AnnotationLaneHeight - 0.5),
+		QPointF(static_cast<double>(width()), View::AnnotationLaneHeight - 0.5));
+
+	const auto &annotations = view_.session().annotations();
+	const int hovered_idx = hover_active_ ? annotation_index_at(hover_pos_) : -1;
+
+	for (int i = 0; i < static_cast<int>(annotations.size()); ++i) {
+		const auto &ann = annotations[i];
+		double x1 = view_.time_to_pixel(ann.start_time);
+		double x2 = view_.time_to_pixel(ann.end_time);
+		if (x2 < x1)
+			std::swap(x1, x2);
+		if (x2 - x1 < 6.0) {
+			const double cx = 0.5 * (x1 + x2);
+			x1 = cx - 3.0;
+			x2 = cx + 3.0;
+		}
+		if (x2 < 0.0 || x1 > static_cast<double>(width()))
+			continue;
+
+		const double vx1 = max(0.0, x1);
+		const double vx2 = min(static_cast<double>(width()), x2);
+		const bool hovered = (i == hovered_idx);
+		const bool selected = (ann.id == selected_annotation_id_);
+
+		const QRectF bar_rect(vx1, 4.0, max(2.0, vx2 - vx1), 7.0);
+		if (selected)
+			p.setPen(QPen(QColor(250, 204, 21), 2.0));
+		else
+			p.setPen(QPen(hovered ? QColor(29, 78, 216) : QColor(37, 99, 235), 1.0));
+		p.setBrush((hovered || selected) ? QColor(59, 130, 246, 245) : QColor(37, 99, 235, 220));
+		p.drawRoundedRect(bar_rect, 3.0, 3.0);
+	}
+
+	p.restore();
+}
+
+void Viewport::show_annotation_popup(const QString &id, const QPoint &anchor_pos)
+{
+	const auto &annotations = view_.session().annotations();
+	auto it = std::find_if(annotations.begin(), annotations.end(),
+		[&id](const Session::TimeAnnotation &a) { return a.id == id; });
+	if (it == annotations.end())
+		return;
+
+	const Session::TimeAnnotation ann = *it;
+
+	auto *popup = new pv::widgets::Popup(this);
+	popup->setAttribute(Qt::WA_DeleteOnClose);
+
+	auto *layout = new QVBoxLayout(popup);
+	layout->setContentsMargins(6, 6, 6, 6);
+	layout->setSpacing(6);
+
+	const double dur_sec = (ann.end_time - ann.start_time).convert_to<double>();
+	auto *meta_label = new QLabel(
+		tr("Duration: %1").arg(format_duration_si(abs(dur_sec))), popup);
+	QFont meta_font = meta_label->font();
+	meta_font.setPointSizeF(max(7.5, meta_font.pointSizeF() - 1.0));
+	meta_label->setFont(meta_font);
+	meta_label->setStyleSheet("color: palette(mid);");
+	layout->addWidget(meta_label);
+
+	auto *text_label = new QLabel(ann.text, popup);
+	text_label->setWordWrap(true);
+	text_label->setMaximumWidth(320);
+	text_label->setTextInteractionFlags(Qt::TextSelectableByMouse);
+	layout->addWidget(text_label);
+
+	auto *btn_row = new QHBoxLayout();
+	btn_row->setSpacing(6);
+	auto *zoom_btn = new QPushButton(tr("Zoom"), popup);
+	auto *edit_btn = new QPushButton(tr("Edit"), popup);
+	auto *del_btn = new QPushButton(tr("Delete"), popup);
+	btn_row->addWidget(zoom_btn);
+	btn_row->addWidget(edit_btn);
+	btn_row->addWidget(del_btn);
+	layout->addLayout(btn_row);
+
+	connect(zoom_btn, &QPushButton::clicked, this, [this, popup, id]() {
+		popup->close();
+		zoom_to_annotation(id);
+	});
+	connect(edit_btn, &QPushButton::clicked, this, [this, popup, id, current_text = ann.text]() {
+		popup->close();
+		bool ok = false;
+		const QString updated = QInputDialog::getMultiLineText(
+			this, tr("Edit Annotation"), tr("Annotation:"), current_text, &ok);
+		if (ok && !updated.trimmed().isEmpty())
+			view_.session().update_annotation(id, updated.trimmed());
+	});
+	auto delete_ann = [this, popup, id]() {
+		popup->close();
+		if (selected_annotation_id_ == id)
+			selected_annotation_id_.clear();
+		view_.session().remove_annotation(id);
+	};
+	connect(del_btn, &QPushButton::clicked, this, delete_ann);
+
+	auto *del_shortcut = new QShortcut(QKeySequence::Delete, popup);
+	connect(del_shortcut, &QShortcut::activated, this, delete_ann);
+
+	popup->set_position(mapToGlobal(QPoint(anchor_pos.x(), View::AnnotationLaneHeight - 4)),
+		pv::widgets::Popup::Bottom);
+	popup->show();
+}
+
+void Viewport::zoom_to_annotation(const QString &id)
+{
+	if (width() <= 0)
+		return;
+
+	const auto &annotations = view_.session().annotations();
+	auto it = std::find_if(annotations.begin(), annotations.end(),
+		[&id](const Session::TimeAnnotation &a) { return a.id == id; });
+	if (it == annotations.end())
+		return;
+
+	const pv::util::Timestamp span =
+		view_.idle_time_map().to_display(it->end_time) -
+		view_.idle_time_map().to_display(it->start_time);
+	if (span <= 0)
+		return;
+
+	const double scale = (span / width()).convert_to<double>();
+	view_.set_scale_offset(scale, it->start_time);
+}
+
+void Viewport::mousePressEvent(QMouseEvent *event)
+{
+	assert(event);
+
+	if (event->button() == Qt::LeftButton) {
+		const int idx = annotation_index_at(event->pos());
+		if (idx >= 0) {
+			pressed_annotation_id_ = view_.session().annotations()[idx].id;
+			selected_annotation_id_ = pressed_annotation_id_;
+			mouse_down_point_ = event->pos();
+			setFocus();
+			update();
+			event->accept();
+			return;
+		}
+	}
+
+	if (!selected_annotation_id_.isEmpty()) {
+		selected_annotation_id_.clear();
+		update();
+	}
+	pressed_annotation_id_.clear();
+	ViewWidget::mousePressEvent(event);
+}
+
+void Viewport::mouseReleaseEvent(QMouseEvent *event)
+{
+	assert(event);
+
+	if (event->button() == Qt::LeftButton && !pressed_annotation_id_.isEmpty()) {
+		const QString id = pressed_annotation_id_;
+		pressed_annotation_id_.clear();
+		const int dist = (event->pos() - mouse_down_point_).manhattanLength();
+		const int idx = annotation_index_at(event->pos());
+		if (dist < QApplication::startDragDistance() && idx >= 0 &&
+			view_.session().annotations()[idx].id == id) {
+			show_annotation_popup(id, event->pos());
+		}
+		mouse_down_point_ = QPoint(INT_MIN, INT_MIN);
+		event->accept();
+		return;
+	}
+
+	ViewWidget::mouseReleaseEvent(event);
+}
+
 void Viewport::mouseDoubleClickEvent(QMouseEvent *event)
 {
 	assert(event);
+
+	if ((event->button() & Qt::LeftButton) || (event->buttons() & Qt::LeftButton)) {
+		const int idx = annotation_index_at(event->pos());
+		if (idx >= 0) {
+			pressed_annotation_id_.clear();
+			zoom_to_annotation(view_.session().annotations()[idx].id);
+			event->accept();
+			return;
+		}
+	}
 
 	if (event->buttons() & Qt::LeftButton)
 		view_.zoom(2.0, event->position().x());
 	else if (event->buttons() & Qt::RightButton)
 		view_.zoom(-2.0, event->position().x());
+}
+
+void Viewport::contextMenuEvent(QContextMenuEvent *event)
+{
+	assert(event);
+
+	const int idx = annotation_index_at(event->pos());
+	if (idx < 0) {
+		ViewWidget::contextMenuEvent(event);
+		return;
+	}
+
+	const Session::TimeAnnotation ann = view_.session().annotations()[idx];
+	selected_annotation_id_ = ann.id;
+	update();
+
+	QMenu menu(this);
+	QAction *zoom_action = menu.addAction(tr("Zoom to Annotation"));
+	QAction *edit_action = menu.addAction(tr("Edit Annotation..."));
+	QAction *del_action = menu.addAction(tr("Delete Annotation"));
+
+	QAction *chosen = menu.exec(event->globalPos());
+	if (chosen == zoom_action) {
+		zoom_to_annotation(ann.id);
+	} else if (chosen == edit_action) {
+		bool ok = false;
+		const QString updated = QInputDialog::getMultiLineText(
+			this, tr("Edit Annotation"), tr("Annotation:"), ann.text, &ok);
+		if (ok && !updated.trimmed().isEmpty())
+			view_.session().update_annotation(ann.id, updated.trimmed());
+	} else if (chosen == del_action) {
+		if (selected_annotation_id_ == ann.id)
+			selected_annotation_id_.clear();
+		view_.session().remove_annotation(ann.id);
+	}
+	event->accept();
+}
+
+void Viewport::keyPressEvent(QKeyEvent *event)
+{
+	assert(event);
+
+	if ((event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace) &&
+		!selected_annotation_id_.isEmpty()) {
+		const QString id = selected_annotation_id_;
+		selected_annotation_id_.clear();
+		view_.session().remove_annotation(id);
+		event->accept();
+		return;
+	}
+
+	ViewWidget::keyPressEvent(event);
 }
 
 void Viewport::wheelEvent(QWheelEvent *event)

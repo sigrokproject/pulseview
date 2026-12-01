@@ -21,12 +21,14 @@
 #include <cassert>
 
 #include <QColor>
+#include <QInputDialog>
 #include <QMenu>
 #include <QToolTip>
 
 #include "cursorpair.hpp"
 
 #include "pv/globalsettings.hpp"
+#include "pv/session.hpp"
 #include "pv/util.hpp"
 #include "ruler.hpp"
 #include "view.hpp"
@@ -159,6 +161,20 @@ QMenu *CursorPair::create_header_context_menu(QWidget *parent)
 			GlobalSettings settings;
 			settings.setValue(GlobalSettings::Key_View_CursorShowSamples,
 				!settings.value(GlobalSettings::Key_View_CursorShowSamples).value<bool>());
+		});
+
+	menu->addSeparator();
+
+	QAction *addAnnotationAction = new QAction(tr("Add annotation..."), menu);
+	menu->addAction(addAnnotationAction);
+	connect(addAnnotationAction, &QAction::triggered, menu,
+		[this, parent]{
+			bool ok = false;
+			const QString text = QInputDialog::getMultiLineText(
+				parent, tr("Add Annotation"), tr("Annotation:"), QString(), &ok);
+			if (ok && !text.trimmed().isEmpty())
+				view_.session().add_annotation(
+					first_->time(), second_->time(), text.trimmed());
 		});
 
 	return menu;

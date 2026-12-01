@@ -219,6 +219,22 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::MainWindow</name>
     <message>
+        <location filename="../pv/mainwindow.cpp" line="1338"/>
+        <location filename="../pv/mainwindow.cpp" line="1379"/>
+        <source>Overwrite Saved Annotations?</source>
+        <translation>保存された注釈を上書きしますか？</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1339"/>
+        <location filename="../pv/mainwindow.cpp" line="1380"/>
+        <source>This capture has saved annotations that will be lost if you proceed.
+
+Consider creating a new session tab to keep this capture and its annotations.</source>
+        <translation>このキャプチャには保存された注釈があり、続行すると失われます。
+
+このキャプチャと注釈を保持するには、新しいセッションタブを作成してください。</translation>
+    </message>
+    <message>
         <location filename="../pv/mainwindow.cpp" line="417"/>
         <source>Decoder Selector</source>
         <translation>デコーダー選択</translation>

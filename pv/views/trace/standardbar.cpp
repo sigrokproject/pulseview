@@ -79,8 +79,6 @@ StandardBar::StandardBar(Session &session, QWidget *parent,
 		QIcon(":/icons/zoom-fit-best.png")));
 	action_view_zoom_fit_->setToolTip(tr("Zoom to Fit (F)"));
 	action_view_zoom_fit_->setStatusTip(tr("Fit the entire capture in the view"));
-	action_view_zoom_fit_->setShortcut(QKeySequence(Qt::Key_F));
-	action_view_zoom_fit_->setShortcutContext(Qt::WidgetWithChildrenShortcut);
 	connect(action_view_zoom_fit_, SIGNAL(triggered(bool)),
 		this, SLOT(on_actionViewZoomFit_triggered(bool)));
 
@@ -88,8 +86,6 @@ StandardBar::StandardBar(Session &session, QWidget *parent,
 	action_view_show_cursors_->setIcon(QIcon(":/icons/show-cursors.svg"));
 	action_view_show_cursors_->setToolTip(tr("Show/Hide Measurement Cursors (C)"));
 	action_view_show_cursors_->setStatusTip(tr("Toggle vertical time-measurement cursors"));
-	action_view_show_cursors_->setShortcut(QKeySequence(Qt::Key_C));
-	action_view_show_cursors_->setShortcutContext(Qt::WidgetWithChildrenShortcut);
 	connect(action_view_show_cursors_, SIGNAL(triggered(bool)),
 		this, SLOT(on_actionViewShowCursors_triggered()));
 	action_view_show_cursors_->setText(tr("Show &Cursors"));

@@ -153,6 +153,8 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 	viewport_ = new Viewport(*this);
 	scrollarea_ = new CustomScrollArea(splitter_);
 	scrollarea_->setViewport(viewport_);
+	connect(&session_, &Session::annotations_changed,
+		viewport_, QOverload<>::of(&QWidget::update));
 	scrollarea_->setFrameShape(QFrame::NoFrame);
 
 	ruler_ = new Ruler(*this);
@@ -264,7 +266,12 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 	cancel_grab_shortcut_ = new QShortcut(QKeySequence(Qt::Key_Escape), this,
 		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
 	connect(cancel_grab_shortcut_, &QShortcut::activated,
-		this, [=]{grabbed_widget_ = nullptr;});
+		this, [=]{
+			if (grabbed_widget_)
+				grabbed_widget_ = nullptr;
+			else if (show_cursors_)
+				show_cursors(false);
+		});
 	cancel_grab_shortcut_->setAutoRepeat(false);
 
 	// Trigger the initial event manually. The default device has signals
@@ -2276,7 +2283,7 @@ void View::signals_changed()
 		}
 
 	// Add and position the pending top levels items
-	int offset = v_extents().second;
+	int offset = std::max(top_padding(), v_extents().second);
 	for (shared_ptr<TraceTreeItem> item : new_top_level_items) {
 		// items may already have gained an owner when they were added to a group above
 		if (item->owner())

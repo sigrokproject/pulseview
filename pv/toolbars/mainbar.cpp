@@ -155,8 +155,6 @@ MainBar::MainBar(Session &session, QWidget *parent, pv::views::trace::View *view
 	action_run_stop_->setIcon(icon_play_);
 	action_run_stop_->setToolTip(tr("Start/Stop Acquisition (Space)"));
 	action_run_stop_->setStatusTip(tr("Start or stop data capture for this session"));
-	action_run_stop_->setShortcut(QKeySequence(Qt::Key_Space));
-	action_run_stop_->setShortcutContext(Qt::WidgetWithChildrenShortcut);
 	connect(action_run_stop_, SIGNAL(triggered(bool)),
 		this, SLOT(on_run_stop_clicked()));
 
@@ -181,8 +179,6 @@ MainBar::MainBar(Session &session, QWidget *parent, pv::views::trace::View *view
 		QIcon(":/icons/document-open.png")));
 	action_open_->setToolTip(tr("Open Capture Data (.sr) (Ctrl+O)"));
 	action_open_->setStatusTip(tr("Open a saved sigrok capture data file (.sr)"));
-	action_open_->setShortcut(QKeySequence::Open);
-	action_open_->setShortcutContext(Qt::WidgetWithChildrenShortcut);
 	connect(action_open_, SIGNAL(triggered(bool)),
 		this, SLOT(on_actionOpen_triggered()));
 
@@ -191,8 +187,6 @@ MainBar::MainBar(Session &session, QWidget *parent, pv::views::trace::View *view
 		QIcon(":/icons/document-save-as.png")));
 	action_save_as_->setToolTip(tr("Save Capture Data (.sr) (Ctrl+S)"));
 	action_save_as_->setStatusTip(tr("Save the current capture data as a .sr file"));
-	action_save_as_->setShortcut(QKeySequence::Save);
-	action_save_as_->setShortcutContext(Qt::WidgetWithChildrenShortcut);
 	connect(action_save_as_, SIGNAL(triggered(bool)),
 		this, SLOT(on_actionSaveAs_triggered()));
 
@@ -200,8 +194,6 @@ MainBar::MainBar(Session &session, QWidget *parent, pv::views::trace::View *view
 	action_save_selection_as_->setIcon(QIcon::fromTheme("document-save-as",
 		QIcon(":/icons/document-save-as.png")));
 	action_save_selection_as_->setStatusTip(tr("Save only the capture data between measurement cursors"));
-	action_save_selection_as_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
-	action_save_selection_as_->setShortcutContext(Qt::WidgetWithChildrenShortcut);
 	connect(action_save_selection_as_, SIGNAL(triggered(bool)),
 		this, SLOT(on_actionSaveSelectionAs_triggered()));
 
@@ -213,8 +205,6 @@ MainBar::MainBar(Session &session, QWidget *parent, pv::views::trace::View *view
 	action_reconnect_->setText(tr("&Reconnect Last Device"));
 	action_reconnect_->setIcon(icon_reload_);
 	action_reconnect_->setStatusTip(tr("Rescan and reconnect to the last used hardware device"));
-	action_reconnect_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
-	action_reconnect_->setShortcutContext(Qt::WidgetWithChildrenShortcut);
 	connect(action_reconnect_, SIGNAL(triggered(bool)),
 		this, SLOT(on_actionReconnect_triggered()));
 	device_selector_.set_reconnect_action(action_reconnect_);
@@ -256,7 +246,6 @@ MainBar::MainBar(Session &session, QWidget *parent, pv::views::trace::View *view
 	add_decoder_button_->setPopupMode(QToolButton::InstantPopup);
 	add_decoder_button_->setToolTip(tr("Add Protocol Decoder (D)"));
 	add_decoder_button_->setStatusTip(tr("Open the protocol decoder selector panel"));
-	add_decoder_button_->setShortcut(QKeySequence(Qt::Key_D));
 
 	connect(add_decoder_button_, SIGNAL(clicked()),
 		this, SLOT(on_add_decoder_clicked()));
@@ -267,7 +256,6 @@ MainBar::MainBar(Session &session, QWidget *parent, pv::views::trace::View *view
 	add_math_signal_button_->setPopupMode(QToolButton::InstantPopup);
 	add_math_signal_button_->setToolTip(tr("Add Math Channel (M)"));
 	add_math_signal_button_->setStatusTip(tr("Create a computed math waveform channel"));
-	add_math_signal_button_->setShortcut(QKeySequence(Qt::Key_M));
 
 	connect(add_math_signal_button_, SIGNAL(clicked()),
 		this, SLOT(on_add_math_signal_clicked()));

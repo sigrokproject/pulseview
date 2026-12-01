@@ -118,6 +118,9 @@ public:
 	Session& session();  // This method is needed for TraceTreeItemOwner, not ViewBase
 	const Session& session() const;  // This method is needed for TraceTreeItemOwner, not ViewBase
 
+	static constexpr int AnnotationLaneHeight = 16;
+	int top_padding() const override { return AnnotationLaneHeight; }
+
 	/**
 	 * Returns the signals contained in this view.
 	 */

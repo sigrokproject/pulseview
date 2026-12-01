@@ -263,6 +263,7 @@ jobs:
   publish-release:
     name: Publish Windows Release
     needs: build-windows
+    if: ${{ github.event_name == 'push' || inputs.publish_release }}
     runs-on: ubuntu-latest
 
     steps:

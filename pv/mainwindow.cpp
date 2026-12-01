@@ -708,7 +708,7 @@ void MainWindow::setup_menu_bar()
 
 	menu_action_open_ = file_menu->addAction(
 		QIcon::fromTheme("document-open", QIcon(":/icons/document-open.png")), tr("&Open Capture Data..."));
-	set_menu_hint_shortcut(menu_action_open_, QKeySequence::Open);
+	menu_action_open_->setShortcut(QKeySequence::Open);
 	menu_action_open_->setStatusTip(tr("Open a saved sigrok capture data file (.sr)"));
 	connect(menu_action_open_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
@@ -717,7 +717,7 @@ void MainWindow::setup_menu_bar()
 
 	menu_action_save_as_ = file_menu->addAction(
 		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")), tr("&Save Capture Data..."));
-	set_menu_hint_shortcut(menu_action_save_as_, QKeySequence::Save);
+	menu_action_save_as_->setShortcut(QKeySequence::Save);
 	menu_action_save_as_->setStatusTip(tr("Save the current capture data as a .sr file"));
 	connect(menu_action_save_as_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
@@ -726,7 +726,7 @@ void MainWindow::setup_menu_bar()
 
 	menu_action_save_selection_as_ = file_menu->addAction(
 		QIcon::fromTheme("document-save-as", QIcon(":/icons/document-save-as.png")), tr("Save Selected Capture &Data..."));
-	set_menu_hint_shortcut(menu_action_save_selection_as_, QKeySequence(Qt::CTRL | Qt::Key_R));
+	menu_action_save_selection_as_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
 	menu_action_save_selection_as_->setStatusTip(tr("Save only the capture data between measurement cursors"));
 	connect(menu_action_save_selection_as_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
@@ -770,7 +770,7 @@ void MainWindow::setup_menu_bar()
 	QMenu *const capture_menu = bar->addMenu(tr("&Capture"));
 
 	menu_action_run_stop_ = capture_menu->addAction(icon_play_, tr("&Run"));
-	set_menu_hint_shortcut(menu_action_run_stop_, QKeySequence(Qt::Key_Space));
+	menu_action_run_stop_->setShortcut(QKeySequence(Qt::Key_Space));
 	menu_action_run_stop_->setStatusTip(tr("Start or stop data capture"));
 	connect(menu_action_run_stop_, &QAction::triggered, this, &MainWindow::on_run_stop_clicked);
 
@@ -784,7 +784,7 @@ void MainWindow::setup_menu_bar()
 	});
 
 	menu_action_reconnect_ = capture_menu->addAction(icon_reload_, tr("&Reconnect Last Device"));
-	set_menu_hint_shortcut(menu_action_reconnect_, QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
+	menu_action_reconnect_->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
 	menu_action_reconnect_->setStatusTip(tr("Rescan and reconnect to the last used hardware device"));
 	connect(menu_action_reconnect_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar()) {
@@ -866,7 +866,7 @@ void MainWindow::setup_menu_bar()
 	menu_action_zoom_fit_ = view_menu->addAction(
 		QIcon::fromTheme("zoom-fit-best", QIcon(":/icons/zoom-fit-best.png")), tr("Zoom to &Fit"));
 	menu_action_zoom_fit_->setCheckable(true);
-	set_menu_hint_shortcut(menu_action_zoom_fit_, QKeySequence(Qt::Key_F));
+	menu_action_zoom_fit_->setShortcut(QKeySequence(Qt::Key_F));
 	connect(menu_action_zoom_fit_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
 			mb->action_view_zoom_fit()->trigger();
@@ -914,7 +914,7 @@ void MainWindow::setup_menu_bar()
 	menu_action_show_cursors_ = view_menu->addAction(
 		QIcon(":/icons/show-cursors.svg"), tr("Show &Cursors"));
 	menu_action_show_cursors_->setCheckable(true);
-	set_menu_hint_shortcut(menu_action_show_cursors_, QKeySequence(Qt::Key_C));
+	menu_action_show_cursors_->setShortcut(QKeySequence(Qt::Key_C));
 	connect(menu_action_show_cursors_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
 			mb->action_view_show_cursors()->trigger();
@@ -971,7 +971,7 @@ void MainWindow::setup_menu_bar()
 #ifdef ENABLE_DECODE
 	menu_action_add_decoder_ = tools_menu->addAction(
 		QIcon(":/icons/add-decoder.svg"), tr("Add Protocol &Decoder..."));
-	set_menu_hint_shortcut(menu_action_add_decoder_, QKeySequence(Qt::Key_D));
+	menu_action_add_decoder_->setShortcut(QKeySequence(Qt::Key_D));
 	menu_action_add_decoder_->setStatusTip(tr("Add a protocol decoder (I2C, SPI, UART, CAN, etc.)"));
 	connect(menu_action_add_decoder_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
@@ -981,7 +981,7 @@ void MainWindow::setup_menu_bar()
 
 	menu_action_add_math_ = tools_menu->addAction(
 		QIcon(":/icons/add-math-signal.svg"), tr("Add &Math Channel"));
-	set_menu_hint_shortcut(menu_action_add_math_, QKeySequence(Qt::Key_M));
+	menu_action_add_math_->setShortcut(QKeySequence(Qt::Key_M));
 	menu_action_add_math_->setStatusTip(tr("Add a formula-based math waveform channel"));
 	connect(menu_action_add_math_, &QAction::triggered, this, [this] {
 		if (auto mb = active_main_bar())
@@ -1330,6 +1330,28 @@ void MainWindow::on_run_stop_for_session(Session *target_session)
 				{ return (s->get_capture_state() == Session::AwaitingTrigger) ||
 						(s->get_capture_state() == Session::Running); });
 
+		auto confirm_clear_annotations = [this](const Session *s) -> bool {
+			if (!s || s->annotations().empty())
+				return true;
+			return QMessageBox::warning(
+				this,
+				tr("Overwrite Saved Annotations?"),
+				tr("This capture has saved annotations that will be lost if you proceed.\n\n"
+				   "Consider creating a new session tab to keep this capture and its annotations."),
+				QMessageBox::Ok | QMessageBox::Cancel,
+				QMessageBox::Cancel) == QMessageBox::Ok;
+		};
+
+		if (!any_running) {
+			for (const shared_ptr<Session> &s : hw_sessions) {
+				if (!s->annotations().empty()) {
+					if (!confirm_clear_annotations(s.get()))
+						return;
+					break;
+				}
+			}
+		}
+
 		std::set<devices::Device*> started_devices;
 		for (shared_ptr<Session> s : hw_sessions) {
 			if (any_running) {
@@ -1352,6 +1374,17 @@ void MainWindow::on_run_stop_for_session(Session *target_session)
 
 		switch (session->get_capture_state()) {
 		case Session::Stopped:
+			if (!session->annotations().empty()) {
+				const auto reply = QMessageBox::warning(
+					this,
+					tr("Overwrite Saved Annotations?"),
+					tr("This capture has saved annotations that will be lost if you proceed.\n\n"
+					   "Consider creating a new session tab to keep this capture and its annotations."),
+					QMessageBox::Ok | QMessageBox::Cancel,
+					QMessageBox::Cancel);
+				if (reply != QMessageBox::Ok)
+					return;
+			}
 			session->start_capture([this](QString message) {Q_EMIT session_error_raised("Capture failed", message);});
 			break;
 		case Session::AwaitingTrigger:
@@ -1972,6 +2005,7 @@ void MainWindow::on_open_workspace()
 		if (!sdata.capture_file_path.isEmpty()) {
 			session->load_file(sdata.capture_file_path);
 			workspace::apply_session_setup(*session, sdata.setup);
+			workspace::apply_session_annotations(*session, sdata.annotations);
 			if (!sdata.name.isEmpty())
 				session->set_custom_name(sdata.name);
 		} else {
@@ -1991,6 +2025,7 @@ void MainWindow::on_open_workspace()
 				}
 			}
 			workspace::apply_session_setup(*session, sdata.setup);
+			workspace::apply_session_annotations(*session, sdata.annotations);
 			if (!sdata.name.isEmpty())
 				session->set_custom_name(sdata.name);
 		}
