@@ -43,6 +43,8 @@ class Settings : public QDialog
 public:
 	Settings(DeviceManager &device_manager, QWidget *parent = nullptr);
 
+	void select_about_page();
+
 	void create_pages();
 	QCheckBox *create_checkbox(const QString& key, const char* slot) const;
 	QPlainTextEdit *create_log_view() const;
@@ -59,7 +61,6 @@ private Q_SLOTS:
 
 	void on_page_changed(QListWidgetItem *current, QListWidgetItem *previous);
 	void on_general_language_changed(const QString &text);
-	void on_general_theme_changed(int value);
 	void on_general_style_changed(int value);
 	void on_general_save_with_setup_changed(int state);
 	void on_general_start_all_sessions_changed(int state);
@@ -100,6 +101,7 @@ private:
 #endif
 
 	QPlainTextEdit *log_view_;
+	int about_page_index_;
 };
 
 } // namespace dialogs

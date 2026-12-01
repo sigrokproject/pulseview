@@ -95,6 +95,80 @@ T Device::read_config(const ConfigKey *key, const T default_value)
 	return default_value;
 }
 
+bool Device::can_stream_continuously() const
+{
+	return device_ && device_->config_check(ConfigKey::CONTINUOUS, Capability::GET) &&
+		device_->config_check(ConfigKey::CONTINUOUS, Capability::SET);
+}
+
+std::function<void()> Device::suspend_capture_limits()
+{
+	if (!can_stream_continuously()) throw std::runtime_error("Device does not expose continuous acquisition controls.");
+	const auto source = device_;
+	const bool continuous = g_variant_get_boolean(source->config_get(ConfigKey::CONTINUOUS).gobj());
+	const auto samples = read_config<uint64_t>(ConfigKey::LIMIT_SAMPLES);
+	const auto msec = read_config<uint64_t>(ConfigKey::LIMIT_MSEC);
+	std::function<void()> restore = [source, continuous, samples, msec] {
+		source->config_set(ConfigKey::CONTINUOUS, Glib::Variant<bool>::create(continuous));
+		if (!continuous) {
+			if (msec) source->config_set(ConfigKey::LIMIT_MSEC, Glib::Variant<guint64>::create(msec));
+			else if (samples) source->config_set(ConfigKey::LIMIT_SAMPLES, Glib::Variant<guint64>::create(samples));
+		}
+	};
+	try { source->config_set(ConfigKey::CONTINUOUS, Glib::Variant<bool>::create(true)); }
+	catch (...) { try { restore(); } catch (...) { } throw; }
+	return restore;
+}
+
+void Device::connect_datafeed(FeedCallback callback)
+{
+	if (session_)
+		session_->remove_datafeed_callbacks();
+	datafeed_callback_ = std::move(callback);
+	if (session_)
+		session_->add_datafeed_callback(datafeed_callback_);
+}
+
+void Device::disconnect_datafeed()
+{
+	if (session_) session_->remove_datafeed_callbacks();
+	datafeed_callback_ = {};
+	frame_callback_ = {};
+}
+
+bool Device::try_acquire_capture(Session *owner)
+{
+	std::lock_guard<std::mutex> lock(capture_owner_mutex_);
+	if (capture_owner_ && capture_owner_ != owner)
+		return false;
+	capture_owner_ = owner;
+	return true;
+}
+
+void Device::release_capture(Session *owner)
+{
+	std::lock_guard<std::mutex> lock(capture_owner_mutex_);
+	if (capture_owner_ == owner)
+		capture_owner_ = nullptr;
+}
+
+Session* Device::capture_owner() const
+{
+	std::lock_guard<std::mutex> lock(capture_owner_mutex_);
+	return capture_owner_;
+}
+
+bool Device::is_capturing() const
+{
+	return capture_owner() != nullptr;
+}
+
+bool Device::is_busy_for(const Session *session) const
+{
+	std::lock_guard<std::mutex> lock(capture_owner_mutex_);
+	return capture_owner_ != nullptr && capture_owner_ != session;
+}
+
 void Device::start()
 {
 	assert(session_);

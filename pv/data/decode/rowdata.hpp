@@ -20,11 +20,11 @@
 #ifndef PULSEVIEW_PV_DATA_DECODE_ROWDATA_HPP
 #define PULSEVIEW_PV_DATA_DECODE_ROWDATA_HPP
 
+#include <string>
 #include <unordered_map>
 #include <vector>
 
 #include <QtGlobal>
-#include <QHash>
 #include <QString>
 
 #include <libsigrokdecode/libsigrokdecode.h>
@@ -34,21 +34,21 @@
 using std::deque;
 using std::unordered_map;
 
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-namespace std {
-	template<> struct hash<QString> {
-		std::size_t operator()(const QString& s) const noexcept {
-			return (size_t) qHash(s);
-		}
-	};
-}
-#endif
-
 namespace pv {
 namespace data {
 namespace decode {
 
 class Row;
+
+struct AnnotationLodItem
+{
+	bool is_block;
+	const Annotation *ann;
+	int start_x;
+	int end_x;
+	uint32_t ann_class;
+	bool uniform_class;
+};
 
 class RowData
 {
@@ -62,12 +62,26 @@ public:
 	uint64_t get_annotation_count() const;
 
 	/**
-	 * Extracts annotations between the given sample range into a vector.
-	 * Note: The annotations are unsorted and only annotations that fully
-	 * fit into the sample range are considered.
+	 * Fast O(log N) upper bound on the number of annotations overlapping
+	 * [start_sample, end_sample].
+	 */
+	uint64_t get_approx_annotation_count(uint64_t start_sample,
+		uint64_t end_sample) const;
+
+	/**
+	 * Extracts visible annotations overlapping [start_sample, end_sample]
+	 * (start <= end_sample && end > start_sample) into dest in start_sample order.
 	 */
 	void get_annotation_subset(deque<const pv::data::decode::Annotation*> &dest,
 		uint64_t start_sample, uint64_t end_sample) const;
+
+	/**
+	 * Extracts pixel-bucketed (LOD) annotation blocks and isolated wide
+	 * annotations across [left_x, left_x + pixel_samples.size() - 1) in
+	 * O(width * log N) time for dense zoomed-out rendering.
+	 */
+	void get_annotation_lod(std::vector<AnnotationLodItem> &dest,
+		const std::vector<uint64_t> &pixel_samples, int left_x) const;
 
 	const deque<Annotation>& annotations() const;
 
@@ -75,9 +89,14 @@ public:
 
 private:
 	deque<Annotation> annotations_;
-	unordered_map<QString, vector<QString> > ann_texts_;  // unordered_map since pointers must not change
+	// Keyed by raw UTF-8 std::string so cache hits avoid QString::fromUtf8()
+	// conversions. Must remain a node-based container (unordered_map) because
+	// Annotation::texts_ stores raw pointers to mapped vector<QString> values
+	// that must stay valid across insertions and rehashes.
+	unordered_map<std::string, vector<QString> > ann_texts_;
 	Row* row_;
 	uint64_t prev_ann_start_sample_;
+	uint64_t max_annotation_length_;
 };
 
 }  // namespace decode

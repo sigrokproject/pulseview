@@ -50,6 +50,7 @@ public:
 public:
 	~Logging();
 	void init();
+	void shutdown();
 
 	int get_log_level() const;
 	void set_log_level(int level);
@@ -73,7 +74,8 @@ Q_SIGNALS:
 	void logged_text(QString s);
 
 private:
-	int buffer_size_;
+	bool initialized_ = false;
+	int buffer_size_ = 500;
 	QStringList buffer_;
 	mutable mutex log_mutex_;
 };

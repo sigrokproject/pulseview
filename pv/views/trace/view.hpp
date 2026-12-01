@@ -38,6 +38,8 @@
 #include <pv/views/viewbase.hpp>
 
 #include "cursorpair.hpp"
+#include "idletimemap.hpp"
+#include <pv/data/idlescan.hpp>
 #include "flag.hpp"
 #include "trace.hpp"
 #include "tracetreeitemowner.hpp"
@@ -58,6 +60,7 @@ class Session;
 
 namespace data {
 class Logic;
+class LogicSegment;
 }
 
 namespace views {
@@ -115,6 +118,9 @@ public:
 	Session& session();  // This method is needed for TraceTreeItemOwner, not ViewBase
 	const Session& session() const;  // This method is needed for TraceTreeItemOwner, not ViewBase
 
+	static constexpr int AnnotationLaneHeight = 10;
+	int top_padding() const override { return AnnotationLaneHeight; }
+
 	/**
 	 * Returns the signals contained in this view.
 	 */
@@ -137,6 +143,11 @@ public:
 	void remove_trace(shared_ptr<Trace> trace);
 
 	shared_ptr<Signal> get_signal_under_mouse_cursor() const;
+
+	/**
+	 * Returns the snap distance in pixels used for edge snapping.
+	 */
+	int snap_distance() const { return snap_distance_; }
 
 	/**
 	 * Returns the view of the owner.
@@ -167,6 +178,19 @@ public:
 	 * Returns the view time scale in seconds per pixel.
 	 */
 	double scale() const;
+
+	// Real timestamps at the boundary; display warping is confined here.
+	double time_to_pixel(const pv::util::Timestamp& time) const;
+	pv::util::Timestamp pixel_to_time(double x) const;
+	const IdleTimeMap& idle_time_map() const { return idle_time_map_; }
+	bool idle_compression_enabled() const { return idle_compression_enabled_; }
+	bool idle_compression_pending() const { return bool(idle_scan_); }
+	double idle_threshold() const { return idle_threshold_; }
+	void set_idle_compression(bool enabled);
+	void set_idle_threshold(double seconds);
+	vector<const IdleTimeMap::Gap*> visible_idle_gaps(int width) const;
+	QString idle_gap_text(double x) const;
+	pv::util::Timestamp snapped_time(int64_t sample) const;
 
 	/**
 	 * Returns the internal view version of the time offset of the left edge
@@ -334,6 +358,8 @@ public:
 	void on_setting_changed(const QString &key, const QVariant &value);
 
 Q_SIGNALS:
+	void time_mapping_changed();
+	void idle_compression_changed(bool enabled, QString status);
 	void hover_point_changed(const QWidget* widget, const QPoint &hp);
 
 	void selection_changed();
@@ -374,6 +400,10 @@ public Q_SLOTS:
 	void trigger_event(int segment_id, util::Timestamp location);
 
 private:
+	void reset_idle_compression(const QString& status = QString());
+	void process_idle_scan();
+	void idle_mapping_updated();
+
 	void get_scroll_layout(double &length, pv::util::Timestamp &offset) const;
 
 	/**
@@ -428,6 +458,9 @@ public:
 	void time_item_appearance_changed(bool label, bool content);
 
 	void extents_changed(bool horz, bool vert);
+
+	void adjust_channel_height(int delta_steps);
+	void reset_channel_height();
 
 private Q_SLOTS:
 	void on_signal_name_changed();
@@ -505,12 +538,16 @@ private:
 	Ruler *ruler_;
 	Header *header_;
 	QSplitter *splitter_;
+	class OverviewMinimap *minimap_;
 
-	QShortcut *zoom_in_shortcut_, *zoom_in_shortcut_2_;
+	QShortcut *zoom_in_shortcut_, *zoom_in_shortcut_2_, *zoom_in_shortcut_3_;
 	QShortcut *zoom_out_shortcut_, *zoom_out_shortcut_2_;
 	QShortcut *home_shortcut_, *end_shortcut_;
+	QShortcut *pan_left_shortcut_, *pan_right_shortcut_;
+	QShortcut *pan_fast_left_shortcut_, *pan_fast_right_shortcut_;
 	QShortcut *grab_ruler_left_shortcut_, *grab_ruler_right_shortcut_;
 	QShortcut *cancel_grab_shortcut_;
+	QShortcut *add_annotation_shortcut_;
 
 	mutable mutex signal_mutex_;
 	vector< shared_ptr<Signal> > signals_;
@@ -526,9 +563,24 @@ private:
 
 	/// The view time scale in seconds per pixel.
 	double scale_;
+	IdleTimeMap idle_time_map_;
+	IdleTimeMap pending_idle_map_;
+	bool idle_compression_enabled_ = false;
+	double idle_threshold_ = 0.001;
+	double idle_plain_scale_ = 0;
+	pv::util::Timestamp idle_plain_offset_ = 0;
+	QTimer idle_scan_timer_;
+	std::unique_ptr<data::IdleScan> idle_scan_;
+	shared_ptr<data::LogicSegment> idle_scan_segment_;
+	uint64_t idle_scan_count_ = 0;
+	size_t idle_map_position_ = 0;
+	bool idle_ranges_ready_ = false;
+	pv::util::Timestamp idle_display_duration_ = 0;
 
 	/// The internal view version of the time offset in seconds.
 	pv::util::Timestamp offset_;
+	/// Cached idle_time_map_.to_display(offset_), updated on offset/map change.
+	pv::util::Timestamp display_offset_;
 	/// The ruler version of the time offset in seconds.
 	pv::util::Timestamp ruler_offset_;
 	/// The offset of the zero point in seconds.

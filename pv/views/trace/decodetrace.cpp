@@ -186,7 +186,6 @@ DecodeTrace::DecodeTrace(pv::Session &session,
 		this, SLOT(on_decode_finished()));
 	connect(decode_signal_.get(), SIGNAL(channels_updated()),
 		this, SLOT(on_channels_updated()));
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 	connect(&delete_mapper_, SIGNAL(mappedInt(int)),
 		this, SLOT(on_delete_decoder(int)));
 	connect(&show_hide_mapper_, SIGNAL(mappedInt(int)),
@@ -195,16 +194,6 @@ DecodeTrace::DecodeTrace(pv::Session &session,
 		this, SLOT(on_show_hide_row(int)));
 	connect(&class_show_hide_mapper_, SIGNAL(mappedObject(QObject*)),
 		this, SLOT(on_show_hide_class(QObject*)));
-#else
-	connect(&delete_mapper_, SIGNAL(mapped(int)),
-		this, SLOT(on_delete_decoder(int)));
-	connect(&show_hide_mapper_, SIGNAL(mapped(int)),
-		this, SLOT(on_show_hide_decoder(int)));
-	connect(&row_show_hide_mapper_, SIGNAL(mapped(int)),
-		this, SLOT(on_show_hide_row(int)));
-	connect(&class_show_hide_mapper_, SIGNAL(mapped(QWidget*)),
-		this, SLOT(on_show_hide_class(QWidget*)));
-#endif
 
 	connect(&delayed_trace_updater_, SIGNAL(timeout()),
 		this, SLOT(on_delayed_trace_update()));
@@ -303,6 +292,14 @@ void DecodeTrace::paint_mid(QPainter &p, ViewItemPaintParams &pp)
 	visible_rows = 0;
 	int y = get_visual_y();
 
+	const int view_width = max(1, pp.width());
+	// Switch from direct annotation fetching to pixel-binned LOD summaries
+	// once a row averages more than 4 annotations per viewport pixel.
+	const uint64_t max_direct_annotations = static_cast<uint64_t>(view_width) * 4;
+	vector<uint64_t> pixel_samples;
+	vector<pv::data::decode::AnnotationLodItem> lod_items;
+	deque<const Annotation*> annotations;
+
 	for (DecodeTraceRow& r : rows_) {
 		// If the row is hidden, we don't want to fetch annotations
 		assert(r.decode_row);
@@ -313,21 +310,87 @@ void DecodeTrace::paint_mid(QPainter &p, ViewItemPaintParams &pp)
 			continue;
 		}
 
-		deque<const Annotation*> annotations;
+		const uint64_t approx_count = decode_signal_->get_approx_annotation_count(
+			r.decode_row, current_segment_, sample_range.first, sample_range.second);
+
+		if (approx_count > max_direct_annotations) {
+			if (pixel_samples.empty()) {
+				// Build view_width + 1 monotonic sample fenceposts so pixel column i
+				// spans [pixel_samples[i], pixel_samples[i + 1]).
+				const double raw_rate = decode_signal_->get_samplerate();
+				const double rate = raw_rate > 0 ? raw_rate : 1.0;
+				const auto origin = decode_signal_->start_time();
+				const auto *view = owner_->view();
+				const auto &idle_map = view->idle_time_map();
+				pixel_samples.resize(static_cast<size_t>(view_width) + 1);
+
+				if (idle_map.empty()) {
+					const double samples_per_pixel = view->scale() * rate;
+					const double base_sample =
+						((view->offset() - origin) * rate +
+						pv::util::Timestamp(pp.left()) * samples_per_pixel).convert_to<double>();
+					for (int i = 0; i <= view_width; ++i) {
+						const double s_d = base_sample + i * samples_per_pixel;
+						const uint64_t s = (s_d <= 0.0) ? 0 : static_cast<uint64_t>(s_d);
+						pixel_samples[static_cast<size_t>(i)] = min(s, sample_range.second);
+					}
+				} else {
+					// Walk the sorted idle gaps with a single monotonic cursor
+					// instead of binary-searching for every pixel column.
+					const auto &gaps = idle_map.gaps();
+					const pv::util::Timestamp disp_offset = idle_map.to_display(view->offset());
+					const double scale = view->scale();
+					const pv::util::Timestamp first_disp = disp_offset + pp.left() * scale;
+					size_t gap_idx = static_cast<size_t>(std::distance(gaps.begin(),
+						std::upper_bound(gaps.begin(), gaps.end(), first_disp,
+							[](const pv::util::Timestamp &t, const IdleTimeMap::Gap &gap) {
+								return t < gap.display_begin;
+							})));
+
+					for (int i = 0; i <= view_width; ++i) {
+						const pv::util::Timestamp display = disp_offset + (pp.left() + i) * scale;
+						while (gap_idx < gaps.size() && !(display < gaps[gap_idx].display_begin))
+							++gap_idx;
+
+						pv::util::Timestamp real_time;
+						if (gap_idx == 0) {
+							real_time = display;
+						} else {
+							const auto &gap = gaps[gap_idx - 1];
+							real_time = (display < gap.display_end) ?
+								gap.begin + (display - gap.display_begin) * gap.inv_ratio :
+								display + gap.removed;
+						}
+						const uint64_t s = max(pv::util::Timestamp(0),
+							(real_time - origin) * rate).convert_to<uint64_t>();
+						pixel_samples[static_cast<size_t>(i)] = min(s, sample_range.second);
+					}
+				}
+			}
+
+			lod_items.clear();
+			decode_signal_->get_annotation_lod(lod_items, r.decode_row,
+				current_segment_, pixel_samples, pp.left());
+
+			if (update_row_visibility(r, !lod_items.empty())) {
+				for (const auto &item : lod_items) {
+					if (item.is_block)
+						draw_annotation_block(item.start_x, item.end_x,
+							item.ann_class, item.uniform_class, p, y, r);
+					else if (item.ann)
+						draw_annotation(item.ann, p, pp, y, r);
+				}
+				y += r.height;
+				visible_rows++;
+			}
+			continue;
+		}
+
+		annotations.clear();
 		decode_signal_->get_annotation_subset(annotations, r.decode_row,
 			current_segment_, sample_range.first, sample_range.second);
 
-		// Show row if there are visible annotations, when user wants to see
-		// all rows that have annotations somewhere and this one is one of them
-		// or when the row has at least one hidden annotation class
-		r.currently_visible = !annotations.empty();
-		if (!r.currently_visible) {
-			size_t ann_count = decode_signal_->get_annotation_count(r.decode_row, current_segment_);
-			r.currently_visible = ((always_show_all_rows_ || r.has_hidden_classes) &&
-				(ann_count > 0)) || r.expanded;
-		}
-
-		if (r.currently_visible) {
+		if (update_row_visibility(r, !annotations.empty())) {
 			draw_annotations(annotations, p, pp, y, r);
 			y += r.height;
 			visible_rows++;
@@ -678,17 +741,10 @@ void DecodeTrace::mouse_left_press_event(const QMouseEvent* event)
 
 		unsigned int y = get_row_y(&r);
 		bool need_anim = true;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 		need_anim &= event->position().x() > 0;
 		need_anim &= event->position().x() <= (int)(ArrowSize + 3 + r.title_width);
 		need_anim &= event->position().y() > (int)(y - (default_row_height_ / 2));
 		need_anim &= event->position().y() <= (int)(y + (default_row_height_ / 2));
-#else
-		need_anim &= event->x() > 0;
-		need_anim &= event->x() <= (int)(ArrowSize + 3 + r.title_width);
-		need_anim &= event->y() > (int)(y - (default_row_height_ / 2));
-		need_anim &= event->y() <= (int)(y + (default_row_height_ / 2));
-#endif
 		if (need_anim) {
 			if (r.expanded) {
 				r.collapsing = true;
@@ -722,23 +778,33 @@ void DecodeTrace::draw_annotations(deque<const Annotation*>& annotations,
 	qreal block_start = 0;
 	int block_ann_count = 0;
 
-	const Annotation* prev_ann;
+	const Annotation* prev_ann = nullptr;
+	qreal prev_start = 0;
 	qreal prev_end = INT_MIN;
 
-	qreal a_end;
+	const QFontMetrics fm = p.fontMetrics();
+	const View *const view = owner_->view();
+	const bool compressed = !view->idle_time_map().empty();
+	const double raw_rate = decode_signal_->get_samplerate();
+	const double rate = raw_rate > 0 ? raw_rate : 1.0;
+	const auto origin = decode_signal_->start_time();
+	const double samples_per_pixel = view->scale() * rate;
+	const double linear_offset = compressed ? 0.0 :
+		((view->offset() - origin) / view->scale()).convert_to<double>();
+	const auto sample_to_x = [&](uint64_t sample) -> double {
+		if (!compressed)
+			return sample / samples_per_pixel - linear_offset;
+		return view->time_to_pixel(origin + pv::util::Timestamp(sample) / rate);
+	};
 
-	double samples_per_pixel, pixels_offset;
-	tie(pixels_offset, samples_per_pixel) =
-		get_pixels_offset_samples_per_pixel();
-
-	// Gather all annotations that form a visual "block" and draw them as such
+	// Coalescing state machine: annotations wide enough to fit at least one
+	// label are drawn individually; narrower annotations within 1 px of the
+	// previous annotation are merged into a single hatched block (preserving
+	// the class color when all annotations in the block share one class).
 	for (const Annotation* a : annotations) {
 
-		const qreal abs_a_start = a->start_sample() / samples_per_pixel;
-		const qreal abs_a_end   = a->end_sample() / samples_per_pixel;
-
-		const qreal a_start = abs_a_start - pixels_offset;
-		a_end = abs_a_end - pixels_offset;
+		const qreal a_start = sample_to_x(a->start_sample());
+		const qreal a_end = sample_to_x(a->end_sample());
 
 		const qreal a_width = a_end - a_start;
 		const qreal delta = a_end - prev_end;
@@ -748,7 +814,7 @@ void DecodeTrace::draw_annotations(deque<const Annotation*>& annotations,
 		// Annotation wider than the threshold for a useful label width?
 		if (a_width >= min_useful_label_width_) {
 			for (const QString &ann_text : *(a->annotations())) {
-				const qreal w = p.boundingRect(QRectF(), 0, ann_text).width();
+				const qreal w = util::text_width(fm, ann_text);
 				// Annotation wide enough to fit a label? Don't put it in a block then
 				if (w <= a_width) {
 					a_is_separate = true;
@@ -761,7 +827,7 @@ void DecodeTrace::draw_annotations(deque<const Annotation*>& annotations,
 		if ((abs(delta) > 1) || a_is_separate) {
 			// Block was broken, draw annotations that form the current block
 			if (block_ann_count == 1)
-				draw_annotation(prev_ann, p, pp, y, row);
+				draw_annotation(prev_ann, prev_start, prev_end, p, pp, y, row);
 			else if (block_ann_count > 0)
 				draw_annotation_block(block_start, prev_end, block_class,
 					block_class_uniform, p, y, row);
@@ -770,13 +836,14 @@ void DecodeTrace::draw_annotations(deque<const Annotation*>& annotations,
 		}
 
 		if (a_is_separate) {
-			draw_annotation(a, p, pp, y, row);
+			draw_annotation(a, a_start, a_end, p, pp, y, row);
 			// Next annotation must start a new block. delta will be > 1
 			// because we set prev_end to INT_MIN but that's okay since
 			// block_ann_count will be 0 and nothing will be drawn
 			prev_end = INT_MIN;
 			block_ann_count = 0;
 		} else {
+			prev_start = a_start;
 			prev_end = a_end;
 			prev_ann = a;
 
@@ -793,7 +860,7 @@ void DecodeTrace::draw_annotations(deque<const Annotation*>& annotations,
 	}
 
 	if (block_ann_count == 1)
-		draw_annotation(prev_ann, p, pp, y, row);
+		draw_annotation(prev_ann, prev_start, prev_end, p, pp, y, row);
 	else if (block_ann_count > 0)
 		draw_annotation_block(block_start, prev_end, block_class,
 			block_class_uniform, p, y, row);
@@ -802,13 +869,14 @@ void DecodeTrace::draw_annotations(deque<const Annotation*>& annotations,
 void DecodeTrace::draw_annotation(const Annotation* a, QPainter &p,
 	const ViewItemPaintParams &pp, int y, const DecodeTraceRow& row) const
 {
-	double samples_per_pixel, pixels_offset;
-	tie(pixels_offset, samples_per_pixel) =
-		get_pixels_offset_samples_per_pixel();
+	const double start = sample_x(a->start_sample());
+	const double end = sample_x(a->end_sample());
+	draw_annotation(a, start, end, p, pp, y, row);
+}
 
-	const double start = a->start_sample() / samples_per_pixel - pixels_offset;
-	const double end = a->end_sample() / samples_per_pixel - pixels_offset;
-
+void DecodeTrace::draw_annotation(const Annotation* a, qreal start, qreal end,
+	QPainter &p, const ViewItemPaintParams &pp, int y, const DecodeTraceRow& row) const
+{
 	p.setPen(a->dark_color());
 	p.setBrush(a->color());
 
@@ -853,8 +921,8 @@ void DecodeTrace::draw_instant(const Annotation* a, QPainter &p, qreal x, int y)
 {
 	const QString text = a->annotations()->empty() ?
 		QString() : a->annotations()->back();
-	const qreal w = min((qreal)p.boundingRect(QRectF(), 0, text).width(),
-		0.0) + annotation_height_;
+	const qreal w = max((qreal)p.boundingRect(QRectF(), 0, text).width(),
+		(qreal)0.0) + annotation_height_;
 	const QRectF rect(x - w / 2, y - annotation_height_ / 2, w, annotation_height_);
 
 	p.drawRoundedRect(rect, annotation_height_ / 2, annotation_height_ / 2);
@@ -906,12 +974,13 @@ void DecodeTrace::draw_range(const Annotation* a, QPainter &p,
 
 	p.setPen(Qt::black);
 
-	// Try to find an annotation that will fit
+	// Try to find the longest annotation variant that fits within the visible box
+	const QFontMetrics fm = p.fontMetrics();
 	QString best_annotation;
 	int best_width = 0;
 
 	for (const QString &s : *annotations) {
-		const int w = p.boundingRect(QRectF(), 0, s).width();
+		const int w = util::text_width(fm, s);
 		if (w <= rect.width() && w > best_width)
 			best_annotation = s, best_width = w;
 	}
@@ -919,15 +988,13 @@ void DecodeTrace::draw_range(const Annotation* a, QPainter &p,
 	if (best_annotation.isEmpty())
 		best_annotation = annotations->back();
 
-	// If not ellide the last in the list
-	p.drawText(rect, Qt::AlignCenter, p.fontMetrics().elidedText(
+	// If not elide the last in the list
+	p.drawText(rect, Qt::AlignCenter, fm.elidedText(
 		best_annotation, Qt::ElideRight, rect.width()));
 }
 
 void DecodeTrace::draw_unresolved_period(QPainter &p, int left, int right) const
 {
-	double samples_per_pixel, pixels_offset;
-
 	const int64_t sample_count = decode_signal_->get_working_sample_count(current_segment_);
 	if (sample_count == 0)
 		return;
@@ -938,12 +1005,8 @@ void DecodeTrace::draw_unresolved_period(QPainter &p, int left, int right) const
 
 	const int y = get_visual_y();
 
-	tie(pixels_offset, samples_per_pixel) = get_pixels_offset_samples_per_pixel();
-
-	const double start = max(samples_decoded /
-		samples_per_pixel - pixels_offset, left - 1.0);
-	const double end = min(sample_count / samples_per_pixel -
-		pixels_offset, right + 1.0);
+	const double start = max(sample_x(samples_decoded), left - 1.0);
+	const double end = min(sample_x(sample_count), right + 1.0);
 	const QRectF no_decode_rect(start, y - (annotation_height_ / 2) - 0.5,
 		end - start, annotation_height_);
 
@@ -956,39 +1019,37 @@ void DecodeTrace::draw_unresolved_period(QPainter &p, int left, int right) const
 	p.drawRect(no_decode_rect);
 }
 
-pair<double, double> DecodeTrace::get_pixels_offset_samples_per_pixel() const
+double DecodeTrace::sample_x(uint64_t sample) const
 {
-	assert(owner_);
+	const double rate = decode_signal_->get_samplerate() > 0 ? decode_signal_->get_samplerate() : 1;
+	return owner_->view()->time_to_pixel(decode_signal_->start_time() +
+		pv::util::Timestamp(sample) / rate);
+}
 
-	const View *view = owner_->view();
-	assert(view);
-
-	const double scale = view->scale();
-	assert(scale > 0);
-
-	const double pixels_offset =
-		((view->offset() - decode_signal_->start_time()) / scale).convert_to<double>();
-
-	double samplerate = decode_signal_->get_samplerate();
-
-	// Show sample rate as 1Hz when it is unknown
-	if (samplerate == 0.0)
-		samplerate = 1.0;
-
-	return make_pair(pixels_offset, samplerate * scale);
+bool DecodeTrace::update_row_visibility(DecodeTraceRow& row, bool has_visible_items) const
+{
+	// Show row if there are visible annotations, when user wants to see
+	// all rows that have annotations somewhere and this one is one of them,
+	// when the row has at least one hidden annotation class, or while expanded.
+	row.currently_visible = has_visible_items;
+	if (!row.currently_visible) {
+		const size_t ann_count =
+			decode_signal_->get_annotation_count(row.decode_row, current_segment_);
+		row.currently_visible = ((always_show_all_rows_ || row.has_hidden_classes) &&
+			(ann_count > 0)) || row.expanded;
+	}
+	return row.currently_visible;
 }
 
 pair<uint64_t, uint64_t> DecodeTrace::get_view_sample_range(
 	int x_start, int x_end) const
 {
-	double samples_per_pixel, pixels_offset;
-	tie(pixels_offset, samples_per_pixel) =
-		get_pixels_offset_samples_per_pixel();
-
-	const uint64_t start = (uint64_t)max(
-		(x_start + pixels_offset) * samples_per_pixel, 0.0);
-	const uint64_t end = (uint64_t)max(
-		(x_end + pixels_offset) * samples_per_pixel, 0.0);
+	const double rate = decode_signal_->get_samplerate() > 0 ? decode_signal_->get_samplerate() : 1;
+	const auto origin = decode_signal_->start_time();
+	const uint64_t start = max(pv::util::Timestamp(0),
+		(owner_->view()->pixel_to_time(x_start) - origin) * rate).convert_to<uint64_t>();
+	const uint64_t end = max(pv::util::Timestamp(0),
+		(owner_->view()->pixel_to_time(x_end) - origin) * rate).convert_to<uint64_t>();
 
 	return make_pair(start, end);
 }
@@ -1268,7 +1329,6 @@ void DecodeTrace::initialize_row_widgets(DecodeTraceRow* r, unsigned int row_id)
 	QPalette header_palette = owner_->view()->palette();
 	QPalette selector_palette = owner_->view()->palette();
 
-#if QT_VERSION >= QT_VERSION_CHECK(5, 12, 0)
 	if (GlobalSettings::current_theme_is_dark()) {
 		header_palette.setColor(QPalette::Window,
 			QColor(255, 255, 255, ExpansionAreaHeaderAlpha));
@@ -1280,19 +1340,6 @@ void DecodeTrace::initialize_row_widgets(DecodeTraceRow* r, unsigned int row_id)
 		selector_palette.setColor(QPalette::Window,
 			QColor(0, 0, 0, ExpansionAreaAlpha));
 	}
-#else
-	if (GlobalSettings::current_theme_is_dark()) {
-		header_palette.setColor(QPalette::Background,
-			QColor(255, 255, 255, ExpansionAreaHeaderAlpha));
-		selector_palette.setColor(QPalette::Background,
-			QColor(255, 255, 255, ExpansionAreaAlpha));
-	} else {
-		header_palette.setColor(QPalette::Background,
-			QColor(0, 0, 0, ExpansionAreaHeaderAlpha));
-		selector_palette.setColor(QPalette::Background,
-			QColor(0, 0, 0, ExpansionAreaAlpha));
-	}
-#endif
 
 	const int w = m.boundingRect(r->decode_row->title()).width() + RowTitleMargin;
 	r->title_width = w;
@@ -1635,11 +1682,7 @@ void DecodeTrace::on_show_hide_row(int row_id)
 	owner_->row_item_appearance_changed(false, true);
 }
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 void DecodeTrace::on_show_hide_class(QObject* sender)
-#else
-void DecodeTrace::on_show_hide_class(QWidget* sender)
-#endif
 {
 	void* ann_class_ptr = sender->property("ann_class_ptr").value<void*>();
 	assert(ann_class_ptr);
@@ -1724,13 +1767,13 @@ void DecodeTrace::on_export_all_rows()
 	on_export_all_rows_from_here();
 }
 
-void DecodeTrace::on_export_row_with_cursor()
+bool DecodeTrace::get_cursor_sample_range(pair<uint64_t, uint64_t>& range) const
 {
 	const View *view = owner_->view();
 	assert(view);
 
 	if (!view->cursors()->enabled())
-		return;
+		return false;
 
 	const double samplerate = session_.get_samplerate();
 
@@ -1744,35 +1787,25 @@ void DecodeTrace::on_export_row_with_cursor()
 
 	// Are both cursors negative and thus were clamped to 0?
 	if ((start_sample == 0) && (end_sample == 0))
+		return false;
+
+	range = make_pair(start_sample, end_sample);
+	return true;
+}
+
+void DecodeTrace::on_export_row_with_cursor()
+{
+	if (!get_cursor_sample_range(selected_sample_range_))
 		return;
 
-	selected_sample_range_ = make_pair(start_sample, end_sample);
 	on_export_row_from_here();
 }
 
 void DecodeTrace::on_export_all_rows_with_cursor()
 {
-	const View *view = owner_->view();
-	assert(view);
-
-	if (!view->cursors()->enabled())
+	if (!get_cursor_sample_range(selected_sample_range_))
 		return;
 
-	const double samplerate = session_.get_samplerate();
-
-	const pv::util::Timestamp& start_time = view->cursors()->first()->time();
-	const pv::util::Timestamp& end_time = view->cursors()->second()->time();
-
-	const uint64_t start_sample = (uint64_t)max(
-		0.0, start_time.convert_to<double>() * samplerate);
-	const uint64_t end_sample = (uint64_t)max(
-		0.0, end_time.convert_to<double>() * samplerate);
-
-	// Are both cursors negative and thus were clamped to 0?
-	if ((start_sample == 0) && (end_sample == 0))
-		return;
-
-	selected_sample_range_ = make_pair(start_sample, end_sample);
 	on_export_all_rows_from_here();
 }
 

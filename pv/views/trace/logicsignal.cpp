@@ -107,14 +107,8 @@ LogicSignal::LogicSignal(pv::Session &session, shared_ptr<data::SignalBase> base
 
 	update_logic_level_offsets();
 
-	/* Populate this channel's trigger setting with whatever we
-	 * find in the current session trigger, if anything. */
-	trigger_match_ = nullptr;
-	if (shared_ptr<Trigger> trigger = session_.session()->trigger())
-		for (auto stage : trigger->stages())
-			for (auto match : stage->matches())
-				if (match->channel() == base_->channel())
-					trigger_match_ = match->type();
+	connect(&session_, SIGNAL(trigger_changed()), this, SLOT(on_session_trigger_changed()));
+	on_session_trigger_changed();
 }
 
 std::map<QString, QVariant> LogicSignal::save_settings() const
@@ -152,10 +146,6 @@ pair<int, int> LogicSignal::v_extents() const
 
 void LogicSignal::paint_mid(QPainter &p, ViewItemPaintParams &pp)
 {
-	QLineF *line;
-
-	vector< pair<int64_t, bool> > edges;
-
 	assert(base_);
 	assert(owner_);
 
@@ -178,131 +168,142 @@ void LogicSignal::paint_mid(QPainter &p, ViewItemPaintParams &pp)
 	if (samplerate == 0.0)
 		samplerate = 1.0;
 
-	const double pixels_offset = pp.pixels_offset();
+	const View& view = *owner_->view();
 	const pv::util::Timestamp& start_time = segment->start_time();
 	const int64_t last_sample = (int64_t)segment->get_sample_count() - 1;
 	const double samples_per_pixel = samplerate * pp.scale();
 	const double pixels_per_sample = 1 / samples_per_pixel;
-	const pv::util::Timestamp start = samplerate * (pp.offset() - start_time);
-	const pv::util::Timestamp end = start + samples_per_pixel * pp.width();
+	const pv::util::Timestamp start = samplerate * (view.pixel_to_time(pp.left()) - start_time);
+	const pv::util::Timestamp end = samplerate * (view.pixel_to_time(pp.right()) - start_time);
+	const bool compressed = !view.idle_time_map().empty();
+	const double linear_offset = ((pp.offset() - start_time) / pp.scale()).convert_to<double>();
+	const auto sample_x = [&](int64_t sample) {
+		return compressed ? view.time_to_pixel(start_time + pv::util::Timestamp(sample) / samplerate) :
+			pp.left() + sample / samples_per_pixel - linear_offset;
+	};
 
 	const int64_t start_sample = min(max(floor(start).convert_to<int64_t>(),
 		(int64_t)0), last_sample);
 	const uint64_t end_sample = min(max(ceil(end).convert_to<int64_t>(),
 		(int64_t)0), last_sample);
 
-	segment->get_subsampled_edges(edges, start_sample, end_sample,
+	// Request mipmap edges at 2x spatial oversampling (samples_per_pixel / 2)
+	// so sub-pixel pulses are preserved rather than aliased away.
+	edges_.clear();
+	segment->get_subsampled_edges(edges_, start_sample, end_sample,
 		samples_per_pixel / Oversampling, base_->logic_bit_index());
-	assert(edges.size() >= 2);
+	assert(edges_.size() >= 2);
 
-	const float first_sample_x =
-		pp.left() + (edges.front().first / samples_per_pixel - pixels_offset);
-	const float last_sample_x =
-		pp.left() + (edges.back().first / samples_per_pixel - pixels_offset);
+	// Precompute every edge's X coordinate once so the vertical-edge loop and
+	// both high/low horizontal-cap passes avoid repeating sample_x() 3x.
+	edge_x_.resize(edges_.size());
+	for (size_t idx = 0; idx < edges_.size(); ++idx)
+		edge_x_[idx] = sample_x(edges_[idx].first);
 
-	// Check whether we need to paint the sampling points
-	const bool show_sampling_points = show_sampling_points_ && (samples_per_pixel < 0.25);
-	vector<QRectF> sampling_points;
+	const float first_sample_x = static_cast<float>(edge_x_.front());
+	const float last_sample_x = static_cast<float>(edge_x_.back());
+
+	// Draw 2x2 px sampling-point markers only when zoomed in to >4 px/sample
+	// (samples_per_pixel < 0.25) so adjacent markers stay visually distinct.
+	const bool show_sampling_points = show_sampling_points_ && !compressed && (samples_per_pixel < 0.25);
+	sampling_points_.clear();
 	float sampling_point_x = first_sample_x;
 	int64_t sampling_point_sample = start_sample;
 	const int w = 2;
 
 	if (show_sampling_points)
-		sampling_points.reserve(end_sample - start_sample + 1);
+		sampling_points_.reserve(end_sample - start_sample + 1);
 
-	vector<QRectF> high_rects;
-	float rising_edge_x;
+	high_rects_.clear();
+	float rising_edge_x = 0.0f;
 	bool rising_edge_seen = false;
 
-	// Paint the edges
-	const unsigned int edge_count = edges.size() - 2;
-	QLineF *const edge_lines = new QLineF[edge_count];
-	line = edge_lines;
+	// Paint the edges (edges_.front() and edges_.back() are the boundary sentinels)
+	const size_t edge_count = edges_.size() - 2;
+	edge_lines_.resize(edge_count);
 
-	if (edges.front().second) {
+	if (edges_.front().second) {
 		// Beginning of trace is high
 		rising_edge_x = first_sample_x;
 		rising_edge_seen = true;
 	}
 
-	for (auto i = edges.cbegin() + 1; i != edges.cend() - 1; i++) {
+	for (size_t idx = 1; idx + 1 < edges_.size(); ++idx) {
 		// Note: multiple edges occupying a single pixel are represented by an edge
 		// with undefined logic level. This means that only the first falling edge
 		// after a rising edge corresponds to said rising edge - and vice versa. If
 		// more edges with the same logic level follow, they denote multiple edges.
 
-		const float x = pp.left() + ((*i).first / samples_per_pixel - pixels_offset);
-		*line++ = QLineF(x, high_offset, x, low_offset);
+		const float x = static_cast<float>(edge_x_[idx]);
+		edge_lines_[idx - 1] = QLineF(x, high_offset, x, low_offset);
 
 		if (fill_high_areas_) {
 			// Any edge terminates a high area
 			if (rising_edge_seen) {
 				const int width = x - rising_edge_x;
 				if (width > 0)
-					high_rects.emplace_back(rising_edge_x, high_offset, width, fill_height);
+					high_rects_.emplace_back(rising_edge_x, high_offset, width, fill_height);
 				rising_edge_seen = false;
 			}
 
 			// Only rising edges start high areas
-			if ((*i).second) {
+			if (edges_[idx].second) {
 				rising_edge_x = x;
 				rising_edge_seen = true;
 			}
 		}
 
 		if (show_sampling_points)
-			while (sampling_point_sample < (*i).first) {
-				const float y = (*i).second ? low_offset : high_offset;
-				sampling_points.emplace_back(
+			while (sampling_point_sample < edges_[idx].first) {
+				const float y = edges_[idx].second ? low_offset : high_offset;
+				sampling_points_.emplace_back(
 					QRectF(sampling_point_x - (w / 2), y - (w / 2), w, w));
 				sampling_point_sample++;
 				sampling_point_x += pixels_per_sample;
-			};
+			}
 	}
 
 	// Calculate the sample points from the last edge to the end of the trace
 	if (show_sampling_points)
 		while ((uint64_t)sampling_point_sample <= end_sample) {
 			// Signal changed after the last edge, so the level is inverted
-			const float y = (edges.cend() - 1)->second ? high_offset : low_offset;
-			sampling_points.emplace_back(
+			const float y = edges_.back().second ? high_offset : low_offset;
+			sampling_points_.emplace_back(
 				QRectF(sampling_point_x - (w / 2), y - (w / 2), w, w));
 			sampling_point_sample++;
 			sampling_point_x += pixels_per_sample;
-		};
+		}
 
 	if (fill_high_areas_) {
 		// Add last high rectangle if the signal is still high at the end of the trace
-		if (rising_edge_seen && (edges.cend() - 1)->second)
-			high_rects.emplace_back(rising_edge_x, high_offset,
+		if (rising_edge_seen && edges_.back().second)
+			high_rects_.emplace_back(rising_edge_x, high_offset,
 				last_sample_x - rising_edge_x, signal_height_);
 
-		p.setPen(high_fill_color_);
-		p.setBrush(high_fill_color_);
-		p.drawRects((const QRectF*)(high_rects.data()), high_rects.size());
+		if (!high_rects_.empty()) {
+			p.setPen(high_fill_color_);
+			p.setBrush(high_fill_color_);
+			p.drawRects(high_rects_.data(), high_rects_.size());
+		}
 	}
 
-	p.setPen(EdgeColor);
-	p.drawLines(edge_lines, edge_count);
-	delete[] edge_lines;
+	if (!edge_lines_.empty()) {
+		p.setPen(EdgeColor);
+		p.drawLines(edge_lines_.data(), edge_lines_.size());
+	}
 
 	// Paint the caps
-	const unsigned int max_cap_line_count = edges.size();
-	QLineF *const cap_lines = new QLineF[max_cap_line_count];
+	cap_lines_.reserve(edges_.size());
 
 	p.setPen(HighColor);
-	paint_caps(p, cap_lines, edges, true, samples_per_pixel,
-		pixels_offset, pp.left(), high_offset);
+	paint_caps(p, cap_lines_, edges_, edge_x_, true, high_offset);
 	p.setPen(LowColor);
-	paint_caps(p, cap_lines, edges, false, samples_per_pixel,
-		pixels_offset, pp.left(), low_offset);
-
-	delete[] cap_lines;
+	paint_caps(p, cap_lines_, edges_, edge_x_, false, low_offset);
 
 	// Paint the sampling points
-	if (show_sampling_points) {
+	if (show_sampling_points && !sampling_points_.empty()) {
 		p.setPen(SamplingPointColor);
-		p.drawRects(sampling_points.data(), sampling_points.size());
+		p.drawRects(sampling_points_.data(), sampling_points_.size());
 	}
 }
 
@@ -365,8 +366,13 @@ vector<LogicSegment::EdgePair> LogicSignal::get_nearest_level_changes(uint64_t s
 
 	vector<LogicSegment::EdgePair> edges;
 
+	// Limit the edge search to the snap distance around the cursor
+	// to keep cursor dragging responsive on large captures.
+	const uint64_t search_radius = (uint64_t)max(
+		1.0, view->snap_distance() * samples_per_pixel);
+
 	segment->get_surrounding_edges(edges, sample_pos,
-		samples_per_pixel / Oversampling, base_->index());
+		samples_per_pixel / Oversampling, base_->logic_bit_index(), search_radius);
 
 	if (edges.empty())
 		return vector<LogicSegment::EdgePair>();
@@ -374,31 +380,31 @@ vector<LogicSegment::EdgePair> LogicSignal::get_nearest_level_changes(uint64_t s
 	return edges;
 }
 
-void LogicSignal::paint_caps(QPainter &p, QLineF *const lines,
-	vector< pair<int64_t, bool> > &edges, bool level,
-	double samples_per_pixel, double pixels_offset, float x_offset,
-	float y_offset)
+void LogicSignal::paint_caps(QPainter &p, vector<QLineF> &lines,
+	const vector<pair<int64_t, bool>> &edges,
+	const vector<double> &edge_x, bool level, float y_offset)
 {
-	QLineF *line = lines;
+	lines.clear();
 
-	for (auto i = edges.begin(); i != (edges.end() - 1); i++)
-		if ((*i).second == level) {
-			*line++ = QLineF(
-				((*i).first / samples_per_pixel -
-					pixels_offset) + x_offset, y_offset,
-				((*(i+1)).first / samples_per_pixel -
-					pixels_offset) + x_offset, y_offset);
-		}
+	for (size_t idx = 0; idx + 1 < edges.size(); ++idx)
+		if (edges[idx].second == level)
+			lines.emplace_back(edge_x[idx], y_offset, edge_x[idx + 1], y_offset);
 
-	p.drawLines(lines, line - lines);
+	if (!lines.empty())
+		p.drawLines(lines.data(), lines.size());
 }
 
 shared_ptr<pv::data::LogicSegment> LogicSignal::get_logic_segment_to_paint() const
 {
 	shared_ptr<pv::data::LogicSegment> segment;
+	// AnalogSignal also derives from LogicSignal; without conversion it has
+	// no logic data. Callers such as edge snapping must get an empty segment.
+	const auto logic = base_->logic_data();
+	if (!logic)
+		return nullptr;
 
 	const deque< shared_ptr<pv::data::LogicSegment> > &segments =
-		base_->logic_data()->logic_segments();
+		logic->logic_segments();
 
 	if (!segments.empty()) {
 		if (segment_display_mode_ == ShowLastSegmentOnly)
@@ -555,19 +561,21 @@ void LogicSignal::populate_popup_form(QWidget *parent, QFormLayout *form)
 			action->setChecked(trigger_match_ == type);
 		}
 
-		// Only allow triggers to be changed when we're stopped
-		if (session_.get_capture_state() != Session::Stopped)
-			for (QAction* action : trigger_bar_->findChildren<QAction*>())  // clazy:exclude=range-loop
-				action->setEnabled(false);
-
 		form->addRow(tr("Trigger"), trigger_bar_);
+		trigger_sequence_hint_ = new QLabel(tr("Use the Trigger button in the toolbar to edit this sequence."), parent);
+		trigger_sequence_hint_->setWordWrap(true);
+		form->addRow(trigger_sequence_hint_);
+		on_session_trigger_changed();
 	}
 }
 
 void LogicSignal::modify_trigger()
 {
 	auto trigger = session_.session()->trigger();
-	auto new_trigger = session_.device_manager().context()->create_trigger("pulseview");
+	if ((trigger && trigger->stages().size() > 1) || session_.has_extended_trigger())
+		return;
+	auto new_trigger = session_.device_manager().context()->create_trigger(
+		trigger ? trigger->name() : "pulseview");
 
 	if (trigger) {
 		for (auto stage : trigger->stages()) {
@@ -581,7 +589,7 @@ void LogicSignal::modify_trigger()
 			for (auto match : stage->matches()) {
 				if (match->channel() == base_->channel())
 					continue;
-				new_stage->add_match(match->channel(), match->type());
+				new_stage->add_match(match->channel(), match->type(), match->value());
 			}
 		}
 	}
@@ -597,7 +605,7 @@ void LogicSignal::modify_trigger()
 			trigger_match_);
 	}
 
-	session_.session()->set_trigger(
+	session_.set_trigger(
 		new_trigger->stages().empty() ? nullptr : new_trigger);
 
 	if (owner_)
@@ -606,22 +614,26 @@ void LogicSignal::modify_trigger()
 
 const QIcon* LogicSignal::get_icon(const char *path)
 {
-	if (!icon_cache_.contains(path)) {
-		const QIcon *icon = new QIcon(path);
-		icon_cache_.insert(path, icon);
+	const QString key = QString::fromUtf8(path);
+	const QIcon *icon = icon_cache_.object(key);
+	if (!icon) {
+		icon = new QIcon(key);
+		icon_cache_.insert(key, icon);
 	}
 
-	return icon_cache_.take(path);
+	return icon;
 }
 
 const QPixmap* LogicSignal::get_pixmap(const char *path)
 {
-	if (!pixmap_cache_.contains(path)) {
-		const QPixmap *pixmap = new QPixmap(path);
-		pixmap_cache_.insert(path, pixmap);
+	const QString key = QString::fromUtf8(path);
+	const QPixmap *pixmap = pixmap_cache_.object(key);
+	if (!pixmap) {
+		pixmap = new QPixmap(key);
+		pixmap_cache_.insert(key, pixmap);
 	}
 
-	return pixmap_cache_.take(path);
+	return pixmap;
 }
 
 void LogicSignal::update_logic_level_offsets()
@@ -644,8 +656,43 @@ void LogicSignal::on_setting_changed(const QString &key, const QVariant &value)
 		high_fill_color_ = QColor::fromRgba(value.value<uint32_t>());
 }
 
+void LogicSignal::on_session_trigger_changed()
+{
+	trigger_match_ = nullptr;
+	const auto trigger = session_.session() ? session_.session()->trigger() : nullptr;
+	const bool sequence = (trigger && trigger->stages().size() > 1) || session_.has_extended_trigger();
+	if (trigger && !sequence)
+		for (const auto &stage : trigger->stages())
+			for (const auto &match : stage->matches())
+				if (match->channel() == base_->channel())
+					trigger_match_ = match->type();
+	if (trigger_sequence_hint_)
+		trigger_sequence_hint_->setVisible(sequence);
+	if (trigger_bar_)
+		trigger_bar_->setEnabled(!sequence && session_.get_capture_state() == Session::Stopped &&
+			!session_.device_needs_reconnect());
+	if (trigger_none_) {
+		const auto selected = action_from_trigger_type(trigger_match_);
+		for (auto action : {trigger_none_, trigger_low_, trigger_high_,
+				trigger_rising_, trigger_falling_, trigger_change_})
+			if (action) action->setChecked(action == selected);
+	}
+	if (owner_)
+		owner_->row_item_appearance_changed(false, true);
+}
+
 void LogicSignal::on_trigger()
 {
+	if (session_.has_extended_trigger()) {
+		on_session_trigger_changed();
+		return;
+	}
+	if (session_.session())
+		if (auto trigger = session_.session()->trigger())
+			if (trigger->stages().size() > 1) {
+				on_session_trigger_changed();
+				return;
+			}
 	QAction *action;
 
 	action_from_trigger_type(trigger_match_)->setChecked(false);
@@ -655,6 +702,20 @@ void LogicSignal::on_trigger()
 	trigger_match_ = trigger_type_from_action(action);
 
 	modify_trigger();
+}
+
+int LogicSignal::signal_height() const
+{
+	return signal_height_;
+}
+
+void LogicSignal::set_signal_height(int height)
+{
+	height = max(5, min(height, 1000));
+	if (height == signal_height_)
+		return;
+
+	on_signal_height_changed(height);
 }
 
 void LogicSignal::on_signal_height_changed(int height)

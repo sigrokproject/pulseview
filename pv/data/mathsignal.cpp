@@ -18,6 +18,7 @@
  */
 
 #include <limits>
+#include <unordered_map>
 
 #include <QDebug>
 
@@ -30,18 +31,13 @@
 #include <pv/data/signalbase.hpp>
 
 using std::dynamic_pointer_cast;
+using std::lock_guard;
 using std::make_shared;
 using std::min;
 using std::unique_lock;
 
 namespace pv {
 namespace data {
-
-#define MATH_ERR_NONE           0
-#define MATH_ERR_EMPTY_EXPR     1
-#define MATH_ERR_EXPRESSION     2
-#define MATH_ERR_INVALID_SIGNAL 3
-#define MATH_ERR_ENABLE         4
 
 const int64_t MathSignal::ChunkLength = 256 * 1024;
 
@@ -57,7 +53,7 @@ struct fnc_sample : public exprtk::igeneric_function<T>
 	fnc_sample(MathSignal& owner) :
 		exprtk::igeneric_function<T>("ST"),  // Require channel name and sample number
 		owner_(owner),
-		sig_data(nullptr)
+		current_segment(0)
 	{
 	}
 
@@ -72,8 +68,15 @@ struct fnc_sample : public exprtk::igeneric_function<T>
 		if (sample_num < 0)
 			return 0;
 
-		if (!sig_data)
+		signal_data *sig_data = nullptr;
+		auto it = sig_cache_.find(str_sig_name);
+		if (it != sig_cache_.end()) {
+			sig_data = it->second;
+		} else {
 			sig_data = owner_.signal_from_name(str_sig_name);
+			if (sig_data)
+				sig_cache_.emplace(str_sig_name, sig_data);
+		}
 
 		if (!sig_data)
 			// There doesn't actually exist a signal with that name
@@ -86,21 +89,27 @@ struct fnc_sample : public exprtk::igeneric_function<T>
 
 	MathSignal& owner_;
 	uint32_t current_segment;
-	signal_data* sig_data;
+	std::unordered_map<std::string, signal_data*> sig_cache_;
 };
 
 
 MathSignal::MathSignal(pv::Session &session) :
 	SignalBase(nullptr, SignalBase::MathChannel),
 	session_(session),
+	custom_sample_rate_(0),
+	custom_sample_count_(0),
 	use_custom_sample_rate_(false),
 	use_custom_sample_count_(false),
+	generation_chunk_size_(ChunkLength),
 	expression_(""),
-	error_type_(MATH_ERR_NONE),
+	error_type_(ErrorType::None),
+	gen_interrupt_(false),
 	exprtk_unknown_symbol_table_(nullptr),
 	exprtk_symbol_table_(nullptr),
 	exprtk_expression_(nullptr),
 	exprtk_parser_(nullptr),
+	exprtk_current_time_(0),
+	exprtk_current_sample_(0),
 	fnc_sample_(nullptr)
 {
 	uint32_t sig_idx = session_.get_next_signal_index(MathChannel);
@@ -162,7 +171,7 @@ void MathSignal::set_expression(QString expression)
 	begin_generation();
 }
 
-void MathSignal::set_error(uint8_t type, QString msg)
+void MathSignal::set_error(ErrorType type, QString msg)
 {
 	error_type_ = type;
 	error_message_ = msg;
@@ -184,21 +193,17 @@ uint64_t MathSignal::get_working_sample_count(uint32_t segment_id) const
 		// A custom sample count implies that only one segment will be created
 		result = (segment_id == 0) ? custom_sample_count_ : 0;
 	else {
-		if (input_signals_.size() > 0) {
-			for (auto input_signal : input_signals_) {
+		if (!input_signals_.empty()) {
+			for (const auto& input_signal : input_signals_) {
 				const shared_ptr<SignalBase>& sb = input_signal.second.sb;
 
 				shared_ptr<Analog> a = sb->analog_data();
 				auto analog_segments = a->analog_segments();
 
-				if (analog_segments.size() == 0) {
+				if (analog_segments.empty() || segment_id >= analog_segments.size()) {
 					result = 0;
-					continue;
+					break;
 				}
-
-				const uint32_t highest_segment_id = (analog_segments.size() - 1);
-				if (segment_id > highest_segment_id)
-					continue;
 
 				const shared_ptr<AnalogSegment> segment = analog_segments.at(segment_id);
 				result = min(result, (int64_t)segment->get_sample_count());
@@ -214,14 +219,14 @@ void MathSignal::update_completeness(uint32_t segment_id, uint64_t output_sample
 {
 	bool output_complete = true;
 
-	if (input_signals_.size() > 0) {
-		for (auto input_signal : input_signals_) {
+	if (!input_signals_.empty()) {
+		for (const auto& input_signal : input_signals_) {
 			const shared_ptr<SignalBase>& sb = input_signal.second.sb;
 
 			shared_ptr<Analog> a = sb->analog_data();
 			auto analog_segments = a->analog_segments();
 
-			if (analog_segments.size() == 0) {
+			if (analog_segments.empty()) {
 				output_complete = false;
 				continue;
 			}
@@ -255,7 +260,10 @@ void MathSignal::update_completeness(uint32_t segment_id, uint64_t output_sample
 void MathSignal::reset_generation()
 {
 	if (gen_thread_.joinable()) {
-		gen_interrupt_ = true;
+		{
+			lock_guard<mutex> lock(input_mutex_);
+			gen_interrupt_ = true;
+		}
 		gen_input_cond_.notify_one();
 		gen_thread_.join();
 	}
@@ -290,7 +298,7 @@ void MathSignal::reset_generation()
 
 	if (!error_message_.isEmpty()) {
 		error_message_.clear();
-		error_type_ = MATH_ERR_NONE;
+		error_type_ = ErrorType::None;
 		// TODO Emulate noquote()
 		qDebug().nospace() << name() << ": Error cleared";
 	}
@@ -303,7 +311,7 @@ void MathSignal::begin_generation()
 	reset_generation();
 
 	if (expression_.isEmpty()) {
-		set_error(MATH_ERR_EMPTY_EXPR, tr("No expression defined, nothing to do"));
+		set_error(ErrorType::EmptyExpression, tr("No expression defined, nothing to do"));
 		return;
 	}
 
@@ -317,6 +325,11 @@ void MathSignal::begin_generation()
 
 	fnc_sample_ = new fnc_sample<double>(*this);
 
+	// ExprTk two-table setup: register built-ins (T, t, s, sample()) in
+	// exprtk_symbol_table_ and enable the unknown-symbol resolver so any
+	// unrecognized identifier (i.e. channel name like "A0") is auto-registered
+	// in exprtk_unknown_symbol_table_. After compile(), we bind each resolved
+	// signal's variable_ref() pointer and update it per sample.
 	exprtk_unknown_symbol_table_ = new exprtk::symbol_table<double>();
 
 	exprtk_symbol_table_ = new exprtk::symbol_table<double>();
@@ -352,7 +365,7 @@ void MathSignal::begin_generation()
 				.arg(error.column_no) \
 				.arg(error.diagnostic.c_str());
 		}
-		set_error(MATH_ERR_EXPRESSION, error_details);
+		set_error(ErrorType::Expression, error_details);
 	} else {
 		// Resolve unknown scalars to signals and add them to the input signal list
 		vector<string> unknowns;
@@ -361,7 +374,7 @@ void MathSignal::begin_generation()
 			signal_data* sig_data = signal_from_name(unknown);
 			const shared_ptr<SignalBase> signal = (sig_data) ? (sig_data->sb) : nullptr;
 			if (!signal || (!signal->analog_data())) {
-				set_error(MATH_ERR_INVALID_SIGNAL, QString(tr("\"%1\" isn't a valid analog signal")) \
+				set_error(ErrorType::InvalidSignal, QString(tr("\"%1\" isn't a valid analog signal")) \
 					.arg(QString::fromStdString(unknown)));
 			} else
 				sig_data->ref = &(exprtk_unknown_symbol_table_->variable_ref(unknown));
@@ -370,7 +383,7 @@ void MathSignal::begin_generation()
 
 	QString disabled_signals;
 	if (!all_input_signals_enabled(disabled_signals) && error_message_.isEmpty())
-		set_error(MATH_ERR_ENABLE,
+		set_error(ErrorType::Enable,
 			tr("No data will be generated as %1 must be enabled").arg(disabled_signals));
 
 	if (error_message_.isEmpty()) {
@@ -378,7 +391,11 @@ void MathSignal::begin_generation()
 		if (input_signals_.empty())
 			connect(&session_, SIGNAL(data_received()),	this, SLOT(on_data_received()));
 
-		gen_interrupt_ = false;
+		{
+			lock_guard<mutex> lock(input_mutex_);
+			gen_interrupt_ = false;
+			gen_wakeup_ = false;
+		}
 		gen_thread_ = std::thread(&MathSignal::generation_proc, this);
 	}
 }
@@ -398,39 +415,96 @@ uint64_t MathSignal::generate_samples(uint32_t segment_id, const uint64_t start_
 
 	exprtk_current_sample_ = start_sample;
 
-	float *sample_data = new float[sample_count];
+	if (static_cast<int64_t>(sample_buffer_.size()) < sample_count)
+		sample_buffer_.resize(static_cast<size_t>(sample_count));
+
+	// Pre-fetch contiguous blocks for non-self input channels once per chunk
+	// instead of locking and querying AnalogSegment per sample.
+	struct BulkInput {
+		signal_data* sig_data;
+		std::vector<float> samples;
+	};
+	std::vector<BulkInput> bulk_inputs;
+	std::vector<signal_data*> dynamic_inputs;
+
+	if (sample_count > 1 && !input_signals_.empty()) {
+		bulk_inputs.reserve(input_signals_.size());
+		for (auto& entry : input_signals_) {
+			signal_data* sig_data = &(entry.second);
+			const shared_ptr<Analog> in_analog = sig_data->sb->analog_data();
+			if (sig_data->sb.get() != this && in_analog) {
+				const auto segs = in_analog->analog_segments();
+				if (segment_id < segs.size()) {
+					const shared_ptr<AnalogSegment>& in_seg = segs.at(segment_id);
+					const uint64_t avail = in_seg->get_sample_count();
+					BulkInput bi;
+					bi.sig_data = sig_data;
+					if (start_sample < avail) {
+						const uint64_t fetch_end = min(start_sample + static_cast<uint64_t>(sample_count), avail);
+						bi.samples.resize(static_cast<size_t>(fetch_end - start_sample));
+						in_seg->get_samples(start_sample, fetch_end, bi.samples.data());
+					}
+					bulk_inputs.push_back(std::move(bi));
+					continue;
+				}
+			}
+			dynamic_inputs.push_back(sig_data);
+		}
+	}
+
+	const bool use_bulk = !bulk_inputs.empty() || !dynamic_inputs.empty();
 
 	for (int64_t i = 0; i < sample_count; i++) {
 		exprtk_current_time_ = exprtk_current_sample_ / sample_rate;
 
-		for (auto& entry : input_signals_) {
-			signal_data* sig_data  = &(entry.second);
-			update_signal_sample(sig_data, segment_id, exprtk_current_sample_);
+		if (use_bulk) {
+			const uint64_t sample_idx = start_sample + static_cast<uint64_t>(i);
+			for (BulkInput& bi : bulk_inputs) {
+				signal_data* sig_data = bi.sig_data;
+				if (sig_data->sample_num != sample_idx) {
+					sig_data->sample_num = sample_idx;
+					sig_data->sample_value = (static_cast<size_t>(i) < bi.samples.size()) ?
+						bi.samples[static_cast<size_t>(i)] : 0.0;
+					if (sig_data->ref)
+						*(sig_data->ref) = sig_data->sample_value;
+				}
+			}
+			for (signal_data* sig_data : dynamic_inputs)
+				update_signal_sample(sig_data, segment_id, exprtk_current_sample_);
+		} else {
+			for (auto& entry : input_signals_) {
+				signal_data* sig_data = &(entry.second);
+				update_signal_sample(sig_data, segment_id, exprtk_current_sample_);
+			}
 		}
 
 		double value = exprtk_expression_->value();
-		sample_data[i] = value;
+		sample_buffer_[static_cast<size_t>(i)] = value;
 		exprtk_current_sample_ += 1;
 		count++;
 
 		// If during the evaluation of the expression it was found that this
 		// math signal itself is being accessed, the chunk size was reduced
 		// to 1, which means we must stop after this sample we just generated
+		// and commit it immediately so sample(self, s-1) can read it on the next tick.
 		if (generation_chunk_size_ == 1)
 			break;
 	}
 
-	segment->append_interleaved_samples(sample_data, count, 1);
-
-	delete[] sample_data;
+	segment->append_interleaved_samples(sample_buffer_.data(), count, 1);
 
 	return count;
 }
 
 void MathSignal::generation_proc()
 {
-	// Don't do anything until we have a valid sample rate
+	// Session::get_samplerate() returns 1 Hz as a sentinel while no real rate is
+	// known yet; wait until a valid sample rate arrives before allocating output.
 	do {
+		{
+			lock_guard<mutex> lock(input_mutex_);
+			gen_wakeup_ = false;
+		}
 		if (use_custom_sample_rate_)
 			data_->set_samplerate(custom_sample_rate_);
 		else
@@ -438,7 +512,9 @@ void MathSignal::generation_proc()
 
 		if (data_->get_samplerate() == 1) {
 			unique_lock<mutex> gen_input_lock(input_mutex_);
-			gen_input_cond_.wait(gen_input_lock);
+			gen_input_cond_.wait(gen_input_lock, [&] {
+				return gen_interrupt_.load() || gen_wakeup_;
+			});
 		}
 	} while ((!gen_interrupt_) && (data_->get_samplerate() == 1));
 
@@ -455,6 +531,11 @@ void MathSignal::generation_proc()
 
 	// Create analog samples
 	do {
+		{
+			lock_guard<mutex> lock(input_mutex_);
+			gen_wakeup_ = false;
+		}
+
 		const uint64_t input_sample_count = get_working_sample_count(segment_id);
 		const uint64_t output_sample_count = output_segment->get_sample_count();
 
@@ -474,11 +555,11 @@ void MathSignal::generation_proc()
 				processed_samples += sample_count;
 
 				// Notify consumers of this signal's data
-				samples_added(segment_id, start_sample, start_sample + processed_samples);
+				samples_added(segment_id, start_sample, start_sample + sample_count);
 			} while (!gen_interrupt_ && (processed_samples < samples_to_process));
 		}
 
-		update_completeness(segment_id, output_sample_count);
+		update_completeness(segment_id, output_segment->get_sample_count());
 
 		if (output_segment->is_complete() && (segment_id < session_.get_highest_segment_id())) {
 				// Process next segment
@@ -487,20 +568,20 @@ void MathSignal::generation_proc()
 				output_segment =
 					make_shared<AnalogSegment>(*analog.get(), segment_id, analog->get_samplerate());
 				analog->push_segment(output_segment);
-		}
-
-		if (!gen_interrupt_ && (samples_to_process == 0)) {
+		} else if (samples_to_process == 0) {
 			// Wait for more input
 			unique_lock<mutex> gen_input_lock(input_mutex_);
-			gen_input_cond_.wait(gen_input_lock);
+			gen_input_cond_.wait(gen_input_lock, [&] {
+				return gen_interrupt_.load() || gen_wakeup_;
+			});
 		}
 	} while (!gen_interrupt_);
 }
 
 signal_data* MathSignal::signal_from_name(const std::string& name)
 {
-	// If the expression contains the math signal itself, we must add every sample to
-	// the output segment immediately so that it can be accessed
+	// Self-referential expressions (e.g. IIR / feedback filters reading their own
+	// prior outputs via sample()) require sample-by-sample commits to output_segment.
 	const QString sig_name = QString::fromStdString(name);
 	if (sig_name == this->name())
 		generation_chunk_size_ = 1;
@@ -532,8 +613,8 @@ signal_data* MathSignal::signal_from_name(const std::string& name)
 	}
 
 	// If we reach this point, no valid signal was found with the supplied name
-	if (error_type_ == MATH_ERR_NONE)
-		set_error(MATH_ERR_INVALID_SIGNAL, QString(tr("\"%1\" isn't a valid analog signal")) \
+	if (error_type_ == ErrorType::None)
+		set_error(ErrorType::InvalidSignal, QString(tr("\"%1\" isn't a valid analog signal")) \
 			.arg(QString::fromStdString(name)));
 
 	return nullptr;
@@ -574,7 +655,7 @@ bool MathSignal::all_input_signals_enabled(QString &disabled_signals) const
 
 	disabled_signals.clear();
 
-	for (auto input_signal : input_signals_) {
+	for (const auto& input_signal : input_signals_) {
 		const shared_ptr<SignalBase>& sb = input_signal.second.sb;
 
 		if (!sb->enabled()) {
@@ -593,12 +674,21 @@ void MathSignal::on_capture_state_changed(int state)
 		begin_generation();
 
 	// Make sure we don't miss any input samples, just in case
-	if (state == Session::Stopped)
+	if (state == Session::Stopped) {
+		{
+			lock_guard<mutex> lock(input_mutex_);
+			gen_wakeup_ = true;
+		}
 		gen_input_cond_.notify_one();
+	}
 }
 
 void MathSignal::on_data_received()
 {
+	{
+		lock_guard<mutex> lock(input_mutex_);
+		gen_wakeup_ = true;
+	}
 	gen_input_cond_.notify_one();
 }
 
@@ -606,11 +696,11 @@ void MathSignal::on_enabled_changed()
 {
 	QString disabled_signals;
 	if (!all_input_signals_enabled(disabled_signals) &&
-		((error_type_ == MATH_ERR_NONE) || (error_type_ == MATH_ERR_ENABLE)))
-		set_error(MATH_ERR_ENABLE,
+		((error_type_ == ErrorType::None) || (error_type_ == ErrorType::Enable)))
+		set_error(ErrorType::Enable,
 			tr("No data will be generated as %1 must be enabled").arg(disabled_signals));
-	else if (disabled_signals.isEmpty() && (error_type_ == MATH_ERR_ENABLE)) {
-		error_type_ = MATH_ERR_NONE;
+	else if (disabled_signals.isEmpty() && (error_type_ == ErrorType::Enable)) {
+		error_type_ = ErrorType::None;
 		error_message_.clear();
 	}
 }

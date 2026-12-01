@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <list>
 #include <memory>
+#include <vector>
 
 #include <glibmm/variant.h>
 
@@ -31,6 +32,9 @@
 #include <QMenu>
 #include <QToolBar>
 #include <QToolButton>
+#include <QTimer>
+#include <QSpinBox>
+#include <QCheckBox>
 
 #include <pv/session.hpp>
 #include <pv/views/trace/standardbar.hpp>
@@ -91,17 +95,32 @@ public:
 	void update_device_list();
 
 	void set_capture_state(pv::Session::capture_state state);
+	void update_run_stop_button();
 
 	void reset_device_selector();
 
+	QToolBar* view_toolbar() const;
+
+	QAction* action_run_stop() const;
 	QAction* action_new_view() const;
 	QAction* action_open() const;
-	QAction* action_save() const;
 	QAction* action_save_as() const;
 	QAction* action_save_selection_as() const;
-	QAction* action_restore_setup() const;
-	QAction* action_save_setup() const;
 	QAction* action_connect() const;
+	QAction* action_reconnect() const;
+
+	bool reconnect_with_retry_ui();
+
+	void trigger_configure_device();
+	void trigger_configure_channels();
+	void trigger_edit_trigger();
+	void trigger_add_decoder();
+	void trigger_add_math();
+
+public Q_SLOTS:
+	void export_file(shared_ptr<sigrok::OutputFormat> format,
+		bool selection_only = false, QString file_name = "");
+	void import_file(shared_ptr<sigrok::InputFormat> format);
 
 private:
 	void run_stop();
@@ -110,20 +129,20 @@ private:
 
 	void save_selection_to_file();
 
-	void update_sample_rate_selector();
 	void update_sample_rate_selector_value();
-	void update_sample_count_selector();
+	bool continuous_sampling_enabled();
 	void update_device_config_widgets();
+	void update_trigger_button();
 	void commit_sample_rate();
 	void commit_sample_count();
 
 private Q_SLOTS:
+	void update_sample_rate_selector();
+	void update_sample_count_selector();
+
 	void show_session_error(const QString text, const QString info_text);
 
-	void export_file(shared_ptr<sigrok::OutputFormat> format,
-		bool selection_only = false, QString file_name = "");
-	void import_file(shared_ptr<sigrok::InputFormat> format);
-
+	void on_run_stop_clicked();
 	void on_device_selected();
 	void on_device_changed();
 	void on_capture_state_changed(int state);
@@ -131,21 +150,21 @@ private Q_SLOTS:
 	void on_sample_rate_changed();
 
 	void on_config_changed();
+	void on_channels_changed();
+	void refresh_channel_config();
 
 	void on_actionNewView_triggered(QAction* action = nullptr);
 
 	void on_actionOpen_triggered();
-	void on_actionSave_triggered();
 	void on_actionSaveAs_triggered();
 	void on_actionSaveSelectionAs_triggered();
 
-	void on_actionSaveSetup_triggered();
-	void on_actionRestoreSetup_triggered();
-
 	void on_actionConnect_triggered();
+	void on_actionReconnect_triggered();
 
 	void on_add_decoder_clicked();
 	void on_add_math_signal_clicked();
+	void on_edit_trigger();
 
 protected:
 	void add_toolbar_widgets();
@@ -155,33 +174,53 @@ protected:
 Q_SIGNALS:
 	void new_view(Session *session, int type);
 	void show_decoder_selector(Session *session);
+	void run_stop_requested(Session *session);
 
 private:
+	QAction *const action_run_stop_;
 	QAction *const action_new_view_;
 	QAction *const action_open_;
-	QAction *const action_save_;
 	QAction *const action_save_as_;
 	QAction *const action_save_selection_as_;
-	QAction *const action_restore_setup_;
-	QAction *const action_save_setup_;
 	QAction *const action_connect_;
+	QAction *const action_reconnect_;
 
+	QToolBar *view_toolbar_;
+	QToolButton *run_stop_button_;
 	QToolButton *new_view_button_, *open_button_, *save_button_;
+
+	QIcon icon_play_;
+	QIcon icon_stop_;
+	QIcon icon_waiting_;
+	QIcon icon_reload_;
 
 	pv::widgets::DeviceToolButton device_selector_;
 
 	pv::widgets::PopupToolButton configure_button_;
+	QAction *configure_sep_action_;
 	QAction *configure_button_action_;
 
 	pv::widgets::PopupToolButton channels_button_;
+	QAction *channels_sep_action_;
 	QAction *channels_button_action_;
+	QToolButton trigger_button_;
+	QToolButton software_trigger_button_;
+	QAction *trigger_sep_action_;
+	QAction *trigger_button_action_;
+	QAction *software_trigger_action_;
 
 	pv::widgets::SweepTimingWidget sample_count_;
 	pv::widgets::SweepTimingWidget sample_rate_;
+	QSpinBox capture_count_;
+	QCheckBox stream_windows_;
+	QSpinBox window_pretrigger_;
+	QAction *window_pretrigger_action_;
 	bool updating_sample_rate_;
 	bool updating_sample_count_;
 
 	bool sample_count_supported_;
+	QTimer channel_config_timer_;
+	std::vector<QMetaObject::Connection> channel_connections_;
 
 #ifdef ENABLE_DECODE
 	QToolButton *add_decoder_button_;

@@ -158,13 +158,8 @@ Channels::Channels(Session &session, QWidget *parent) :
 	layout_.addRow(&filter_buttons_bar_);
 
 	// Connect the check-box signal mapper
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 	connect(&check_box_mapper_, SIGNAL(mappedObject(QObject*)),
 		this, SLOT(on_channel_checked(QObject*)));
-#else
-	connect(&check_box_mapper_, SIGNAL(mapped(QWidget*)),
-		this, SLOT(on_channel_checked(QWidget*)));
-#endif
 }
 
 void Channels::set_all_channels(bool set)
@@ -181,6 +176,7 @@ void Channels::set_all_channels(bool set)
 	}
 
 	updating_channels_ = false;
+	config_changed();
 }
 
 void Channels::enable_channels_conditionally(
@@ -200,6 +196,7 @@ void Channels::enable_channels_conditionally(
 	}
 
 	updating_channels_ = false;
+	config_changed();
 }
 
 void Channels::disable_channels_conditionally(
@@ -219,6 +216,7 @@ void Channels::disable_channels_conditionally(
 	}
 
 	updating_channels_ = false;
+	config_changed();
 }
 
 void Channels::populate_group(shared_ptr<ChannelGroup> group,
@@ -359,11 +357,7 @@ void Channels::showEvent(QShowEvent *event)
 	updating_channels_ = false;
 }
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 void Channels::on_channel_checked(QObject *widget)
-#else
-void Channels::on_channel_checked(QWidget *widget)
-#endif
 {
 	if (updating_channels_)
 		return;
@@ -380,6 +374,7 @@ void Channels::on_channel_checked(QWidget *widget)
 	assert(s);
 
 	s->set_enabled(check_box->isChecked());
+	config_changed();
 }
 
 void Channels::enable_all_channels()

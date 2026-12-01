@@ -142,15 +142,21 @@ private:
 
 	void reset_pixel_values();
 	void process_next_sample_value(float x, float value);
+	void apply_vdivs_change();
 
 protected:
 	void populate_popup_form(QWidget *parent, QFormLayout *form);
 
 	virtual void hover_point_changed(const QPoint &hp);
 
+public:
+	int div_height() const;
+	void set_div_height(int height);
+
 private Q_SLOTS:
 	virtual void on_setting_changed(const QString &key, const QVariant &value);
 
+	virtual void on_samples_cleared() override;
 	void on_min_max_changed(float min, float max);
 
 	void on_pos_vdivs_changed(int vdivs);
@@ -175,8 +181,6 @@ private:
 	double signal_min_, signal_max_;  // Min/max values of this signal's analog data
 
 	bool show_analog_minor_grid_;
-	QColor high_fill_color_;
-	bool show_sampling_points_, fill_high_areas_;
 
 	int conversion_threshold_disp_mode_;
 
@@ -185,6 +189,14 @@ private:
 	float prev_value_at_pixel_;  // Only used during lookup table update
 	float min_value_at_pixel_, max_value_at_pixel_;  // Only used during lookup table update
 	int current_pixel_pos_;  // Only used during lookup table update
+
+	// Reusable per-frame paint buffers to avoid repeated heap allocations.
+	vector<QPointF> trace_points_;
+	vector<QLineF> trace_lines_;
+	vector<float> sample_block_;
+	vector<QRectF> envelope_rects_;
+	vector<QLineF> grid_major_lines_;
+	vector<QLineF> grid_minor_lines_;
 
 	// ---------------------------------------------------------------------------
 	// Note: Make sure to update save_settings() and restore_settings() when

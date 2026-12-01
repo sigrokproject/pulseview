@@ -85,9 +85,11 @@ public:
 
 Settings::Settings(DeviceManager &device_manager, QWidget *parent) :
 	QDialog(parent),
-	device_manager_(device_manager)
+	device_manager_(device_manager),
+	about_page_index_(0)
 {
-	resize(600, 400);
+	setWindowTitle(tr("Preferences"));
+	resize(640, 440);
 
 	// Create log view
 	log_view_ = create_log_view();
@@ -124,6 +126,11 @@ Settings::Settings(DeviceManager &device_manager, QWidget *parent) :
 	settings.start_tracking();
 }
 
+void Settings::select_about_page()
+{
+	page_list->setCurrentRow(about_page_index_);
+}
+
 void Settings::create_pages()
 {
 	// General page
@@ -156,6 +163,7 @@ void Settings::create_pages()
 #endif
 
 	// About page
+	about_page_index_ = pages->count();
 	pages->addWidget(get_about_page(pages));
 
 	QListWidgetItem *aboutButton = new QListWidgetItem(page_list);
@@ -231,33 +239,13 @@ QWidget *Settings::get_general_settings_form(QWidget *parent) const
 			language_cb->setCurrentIndex(index);
 		}
 	}
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 	connect(language_cb, SIGNAL(currentTextChanged(const QString&)),
 		this, SLOT(on_general_language_changed(const QString&)));
-#else
-	connect(language_cb, SIGNAL(currentIndexChanged(const QString&)),
-		this, SLOT(on_general_language_changed(const QString&)));
-#endif
 	general_layout->addRow(tr("User interface language"), language_cb);
-
-	// Theme combobox
-	QComboBox *theme_cb = new QComboBox();
-	for (const pair<QString, QString>& entry : Themes)
-		theme_cb->addItem(entry.first, entry.second);
-
-	theme_cb->setCurrentIndex(
-		settings.value(GlobalSettings::Key_General_Theme).toInt());
-	connect(theme_cb, SIGNAL(currentIndexChanged(int)),
-		this, SLOT(on_general_theme_changed(int)));
-	general_layout->addRow(tr("User interface theme"), theme_cb);
-
-	QLabel *description_1 = new QLabel(tr("(You may need to restart PulseView for all UI elements to update)"));
-	description_1->setAlignment(Qt::AlignRight);
-	general_layout->addRow(description_1);
 
 	// Style combobox
 	QComboBox *style_cb = new QComboBox();
-	style_cb->addItem(tr("System Default"), "");
+	style_cb->addItem(tr("Default (Fusion)"), "");
 	for (QString& s : QStyleFactory::keys())
 		style_cb->addItem(s, s);
 
@@ -265,22 +253,16 @@ QWidget *Settings::get_general_settings_form(QWidget *parent) const
 		settings.value(GlobalSettings::Key_General_Style).toString();
 	if (current_style.isEmpty())
 		style_cb->setCurrentIndex(0);
-	else
-		style_cb->setCurrentIndex(style_cb->findText(current_style));
+	else {
+		const int idx = style_cb->findText(current_style, Qt::MatchFixedString);
+		style_cb->setCurrentIndex(idx >= 0 ? idx : 0);
+	}
 
 	connect(style_cb, SIGNAL(currentIndexChanged(int)),
 		this, SLOT(on_general_style_changed(int)));
 	general_layout->addRow(tr("Qt widget style"), style_cb);
 
-	QLabel *description_2 = new QLabel(tr("(Dark themes look best with the Fusion style)"));
-	description_2->setAlignment(Qt::AlignRight);
-	general_layout->addRow(description_2);
-
 	// Misc
-	cb = create_checkbox(GlobalSettings::Key_General_SaveWithSetup,
-		SLOT(on_general_save_with_setup_changed(int)));
-	general_layout->addRow(tr("Save session &setup along with .sr file"), cb);
-
 	cb = create_checkbox(GlobalSettings::Key_General_StartAllSessions,
 		SLOT(on_general_start_all_sessions_changed(int)));
 	general_layout->addRow(tr("Start acquisition for all open sessions when clicking 'Run'"), cb);
@@ -650,31 +632,6 @@ void Settings::on_general_language_changed(const QString &text)
 
 		if (text == desc)
 			settings.setValue(GlobalSettings::Key_General_Language, language);
-	}
-}
-
-void Settings::on_general_theme_changed(int value)
-{
-	GlobalSettings settings;
-	settings.setValue(GlobalSettings::Key_General_Theme, value);
-	settings.apply_theme();
-
-	QMessageBox msg(this);
-	msg.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-	msg.setIcon(QMessageBox::Question);
-
-	if (settings.current_theme_is_dark()) {
-		msg.setText(tr("You selected a dark theme.\n" \
-			"Should I set the user-adjustable colors to better suit your choice?\n\n" \
-			"Please keep in mind that PulseView may need a restart to display correctly."));
-		if (msg.exec() == QMessageBox::Yes)
-			settings.set_dark_theme_default_colors();
-	} else {
-		msg.setText(tr("You selected a bright theme.\n" \
-			"Should I set the user-adjustable colors to better suit your choice?\n\n" \
-			"Please keep in mind that PulseView may need a restart to display correctly."));
-		if (msg.exec() == QMessageBox::Yes)
-			settings.set_bright_theme_default_colors();
 	}
 }
 

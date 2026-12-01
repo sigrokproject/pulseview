@@ -207,6 +207,7 @@ void ViewWidget::mouse_left_release_event(QMouseEvent *event)
 
 	for (auto &i : items)
 		i->drag_release();
+	drag_release();
 
 	if (item_dragging_)
 		view_.restack_all_trace_tree_items();
@@ -257,7 +258,7 @@ void ViewWidget::mousePressEvent(QMouseEvent *event)
 			view_.show_cursors(false);
 
 		mouse_down_point_ = event->pos();
-		mouse_down_offset_ = view_.offset() + event->pos().x() * view_.scale();
+		mouse_down_offset_ = view_.pixel_to_time(event->pos().x());
 		mouse_down_item_ = get_mouse_over_item(event->pos());
 		mouse_left_press_event(event);
 	}
@@ -312,10 +313,9 @@ void ViewWidget::mouseMoveEvent(QMouseEvent *event)
 	if (event->buttons() & Qt::LeftButton) {
 		if (event->modifiers() & Qt::ShiftModifier) {
 			// Cursor drag
-			pv::util::Timestamp current_offset = view_.offset() + event->pos().x() * view_.scale();
+			pv::util::Timestamp current_offset = view_.pixel_to_time(event->pos().x());
 
-			const int drag_distance = qAbs(current_offset.convert_to<double>() -
-				mouse_down_offset_.convert_to<double>()) / view_.scale();
+			const int drag_distance = qAbs(event->pos().x() - mouse_down_point_.x());
 
 			if (drag_distance > QApplication::startDragDistance()) {
 				view_.show_cursors(true);
@@ -356,7 +356,7 @@ void ViewWidget::leaveEvent(QEvent*)
 		mouse_point_ = QPoint(INT_MIN, INT_MIN);
 
 	mouse_modifiers_ = Qt::NoModifier;
-	item_hover(nullptr, QPoint());
+	item_hover(nullptr, QPoint(INT_MIN, INT_MIN));
 
 	update();
 }

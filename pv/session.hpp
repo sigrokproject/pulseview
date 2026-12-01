@@ -26,6 +26,7 @@
 #endif
 
 #include <deque>
+#include <atomic>
 #include <functional>
 #include <map>
 #include <memory>
@@ -39,6 +40,8 @@
 
 #include <QObject>
 #include <QSettings>
+#include <pv/data/streamwindows.hpp>
+#include <pv/softwaretrigger.hpp>
 #include <QString>
 #include <QElapsedTimer>
 
@@ -47,6 +50,7 @@
 #include <libsigrokflow/libsigrokflow.hpp>
 #endif
 
+#include "devicemanager.hpp"
 #include "metadata_obj.hpp"
 #include "util.hpp"
 #include "views/viewbase.hpp"
@@ -81,11 +85,14 @@ class Option;
 class OutputFormat;
 class Packet;
 class Session;
+class Trigger;
 }  // namespace sigrok
 
 using sigrok::Option;
 
 namespace pv {
+
+struct HardwareTriggerOptions;
 
 class DeviceManager;
 
@@ -137,11 +144,15 @@ public:
 	const DeviceManager& device_manager() const;
 
 	shared_ptr<sigrok::Session> session() const;
+	void set_trigger(shared_ptr<sigrok::Trigger> trigger);
+	void set_trigger(shared_ptr<sigrok::Trigger> trigger, const HardwareTriggerOptions &options);
+	bool has_extended_trigger() const;
 
 	shared_ptr<devices::Device> device() const;
 
 	QString name() const;
 	void set_name(QString name);
+	void set_custom_name(QString name);
 
 	QString save_path() const;
 	void set_save_path(QString path);
@@ -183,10 +194,34 @@ public:
 			map<string, Glib::VariantBase>());
 
 	capture_state get_capture_state() const;
+	QString capture_outcome() const;
+	QString capture_error() const;
+	bool device_needs_reconnect() const;
+	bool has_reconnect_target() const;
+	QString reconnect_target_name() const;
+	bool reconnect_last_device(QString *error_out = nullptr);
+	bool rebind_reconnected_device(shared_ptr<devices::HardwareDevice> found);
 	void start_capture(function<void (const QString)> error_handler);
 	void stop_capture();
+	void request_stop_capture();
+	bool stop_requested() const;
+	unsigned captures_per_run() const { return captures_per_run_.load(); }
+	bool set_captures_per_run(unsigned count);
+	bool stream_windows_enabled() const { return stream_windows_enabled_.load(); }
+	bool set_stream_windows_enabled(bool enabled);
+	const SoftwareTrigger& software_trigger() const { return software_trigger_; }
+	bool set_software_trigger(const SoftwareTrigger& config);
+	unsigned window_pretrigger_percent() const { return window_pretrigger_percent_.load(); }
+	bool set_window_pretrigger_percent(unsigned percent);
+	bool segment_sample_origin(uint32_t segment, uint64_t& origin) const;
+	uint32_t captured_segment_count() const;
+	QString segment_capture_outcome(uint32_t segment) const;
+	QString segment_capture_error(uint32_t segment) const;
+	void restore_segment_triggers(const vector<util::Timestamp>& triggers);
 
 	double get_samplerate() const;
+	bool has_known_samplerate() const;
+	void set_configured_samplerate(uint64_t rate);
 	Glib::DateTime get_acquisition_start_time() const;
 
 	uint32_t get_highest_segment_id() const;
@@ -214,6 +249,20 @@ public:
 	bool all_segments_complete(uint32_t segment_id) const;
 
 	MetadataObjManager* metadata_obj_manager();
+
+	struct TimeAnnotation {
+		QString id;
+		util::Timestamp start_time;
+		util::Timestamp end_time;
+		QString text;
+	};
+
+	const std::vector<TimeAnnotation>& annotations() const;
+	void set_annotations(std::vector<TimeAnnotation> annotations);
+	void add_annotation(const util::Timestamp &start_time,
+		const util::Timestamp &end_time, const QString &text);
+	bool update_annotation(const QString &id, const QString &text);
+	bool remove_annotation(const QString &id);
 
 private:
 	void set_capture_state(capture_state state);
@@ -245,21 +294,32 @@ private:
 	void feed_in_trigger();
 	void feed_in_frame_begin();
 	void feed_in_frame_end();
+	void record_segment_outcome();
+	void prepare_stream_windows();
+	void sample_stream_windows();
+	void accept_stream_window(data::StreamWindows::Window&& window);
+	void set_segment_origin(uint64_t origin);
 	void feed_in_logic(shared_ptr<sigrok::Logic> logic);
+	void feed_in_logic_payload(shared_ptr<sigrok::Logic> logic);
 	void feed_in_analog(shared_ptr<sigrok::Analog> analog);
 
 	void data_feed_in(shared_ptr<sigrok::Device> device,
 		shared_ptr<sigrok::Packet> packet);
 
 Q_SIGNALS:
+	void captures_per_run_changed(unsigned count);
+	void stream_windows_changed();
+	void capture_series_progress(unsigned current, unsigned total);
 	void capture_state_changed(int state);
 	void device_changed();
 
 	void signals_changed();
 
 	void name_changed();
+	void samplerate_changed();
 
 	void trigger_event(int segment_id, util::Timestamp location);
+	void trigger_changed();
 
 	void new_segment(int new_segment_id);
 	void segment_completed(int segment_id);
@@ -267,7 +327,9 @@ Q_SIGNALS:
 	void data_received();
 
 	void add_view(ViewType type, Session *session);
+	void remove_view(shared_ptr<views::ViewBase> view);
 	void session_error_raised(const QString text, const QString info_text);
+	void annotations_changed();
 
 public Q_SLOTS:
 	void on_data_saved();
@@ -282,14 +344,43 @@ private:
 	DeviceManager &device_manager_;
 	shared_ptr<devices::Device> device_;
 	QString default_name_, name_, save_path_;
+	bool custom_name_ = false;
 
 	vector< shared_ptr<views::ViewBase> > views_;
 	shared_ptr<pv::views::ViewBase> main_view_;
 
 	shared_ptr<pv::toolbars::MainBar> main_bar_;
 
-	mutable mutex sampling_mutex_; //!< Protects access to capture_state_
+	void complete_active_segments_locked();
+	void attach_device_callbacks();
+
+	// Locking invariant: whenever both mutexes are needed, ALWAYS acquire
+	// data_mutex_ before sampling_mutex_ (never the reverse) to prevent deadlock.
+	mutable mutex sampling_mutex_; //!< Protects capture_state_ and stop_requested_
 	capture_state capture_state_;
+	bool stop_requested_; //!< Protected by sampling_mutex_
+	std::atomic_uint captures_per_run_{1};
+	std::atomic_bool stream_windows_enabled_{false};
+	SoftwareTrigger software_trigger_;
+	std::atomic_uint window_pretrigger_percent_{50};
+	// Sampling-thread-only stream-window capture state (reset on each run).
+	bool active_window_mode_ = false;
+	uint64_t window_depth_ = 0, window_pre_ = 0, window_rate_ = 0;
+	std::vector<data::WindowTriggerStage> window_stages_;
+	std::unique_ptr<data::StreamWindows> window_extractor_;
+	QString window_packet_error_;
+	bool window_target_stop_ = false;
+	struct SegmentOrigin { bool known = false; uint64_t sample = 0; };
+	vector<SegmentOrigin> segment_origins_; // Protected by data_mutex_.
+	unsigned active_capture_count_ = 1;
+	bool series_frame_ = false; // Sampling-thread only; intermediate END seals a segment.
+	bool acquisition_received_samples_ = false;
+	bool acquisition_end_received_ = false;
+	struct SegmentOutcome { QString status, error; };
+	vector<SegmentOutcome> segment_outcomes_; // Protected by data_mutex_.
+	QString capture_outcome_, capture_error_; // Protected by data_mutex_.
+	std::atomic_bool device_reconnect_needed_{false};
+	RecentDevice last_hardware_device_;
 
 	vector< shared_ptr<data::SignalBase> > signalbases_;
 	unordered_set< shared_ptr<data::SignalData> > all_signal_data_;
@@ -301,23 +392,26 @@ private:
 
 	mutable recursive_mutex data_mutex_;
 	shared_ptr<data::Logic> logic_data_;
-	uint64_t cur_samplerate_;
+	std::atomic<uint64_t> cur_samplerate_;
 	shared_ptr<data::LogicSegment> cur_logic_segment_;
 	map< shared_ptr<sigrok::Channel>, shared_ptr<data::AnalogSegment> >
 		cur_analog_segments_;
+	// Reusable scratch buffer for analog->get_data_as_float() on sampling_thread_.
+	vector<float> analog_feed_buffer_;
 	int32_t highest_segment_id_;
 	vector<uint64_t> segment_sample_count_;
 
 	std::thread sampling_thread_;
 
 	bool out_of_memory_;
-	bool data_saved_;
+	std::atomic<bool> data_saved_;
 	bool frame_began_;
 
 	QElapsedTimer acq_time_;
 	Glib::DateTime acq_start_time_;
 
 	MetadataObjManager metadata_obj_manager_;
+	std::vector<TimeAnnotation> annotations_;
 
 #ifdef ENABLE_FLOW
 	RefPtr<Pipeline> pipeline_;

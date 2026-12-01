@@ -58,6 +58,7 @@ public:
 	static const unsigned int ScaleStepCount = 10;
 	static const int MipMapScalePower;
 	static const int MipMapScaleFactor;
+	static constexpr uint64_t MipMapScaleMask = (UINT64_C(1) << 4) - 1;
 	static const float LogMipMapScaleFactor;
 	static const uint64_t MipMapDataUnit;
 
@@ -115,8 +116,20 @@ public:
 		uint64_t start, uint64_t end,
 		float min_length, int sig_index, bool first_change_only = false);
 
+	/**
+	 * Gets the edges immediately before and after the given sample.
+	 * @param[out] dest The vector to place the two surrounding edges into.
+	 * @param[in] origin_sample The sample to search around.
+	 * @param[in] min_length The minimum number of samples that
+	 * can be resolved at this level of detail.
+	 * @param[in] sig_index The index of the signal.
+	 * @param[in] search_radius If non-zero, only searches within this many
+	 * samples around origin_sample. Keeps cursor dragging responsive on
+	 * large captures by avoiding a scan from sample 0 on every mouse move.
+	 */
 	void get_surrounding_edges(vector<EdgePair> &dest,
-		uint64_t origin_sample, float min_length, int sig_index);
+		uint64_t origin_sample, float min_length, int sig_index,
+		uint64_t search_radius = 0);
 
 private:
 	uint64_t unpack_sample(const uint8_t *ptr) const;
@@ -127,6 +140,9 @@ private:
 	void append_payload_to_mipmap();
 
 	uint64_t get_unpacked_sample(uint64_t index) const;
+	// Caller must hold mutex_; reads directly from chunk storage without
+	// copying or re-acquiring the recursive mutex.
+	uint64_t get_unpacked_sample_unlocked(uint64_t index) const;
 
 	template <class T> void downsampleTmain(const T*&in, T &acc, T &prev);
 	template <class T> void downsampleT(const uint8_t *in, uint8_t *&out, uint64_t len);

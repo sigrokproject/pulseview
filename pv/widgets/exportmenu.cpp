@@ -63,25 +63,34 @@ ExportMenu::ExportMenu(QWidget *parent, shared_ptr<Context> context,
 	const map<string, shared_ptr<OutputFormat> > formats =
 		context->output_formats();
 
+	vector<shared_ptr<OutputFormat>> sorted_formats;
+	sorted_formats.reserve(formats.size());
 	for (const pair<const string, shared_ptr<OutputFormat> > &f : formats) {
-		if (f.first == "srzip")
+		if (f.first == "srzip" || f.first == "null")
 			continue;
-
 		assert(f.second);
-		QAction *const action =	addAction(tr("Export %1...")
-			.arg(QString::fromStdString(f.second->description())));
-		action->setData(QVariant::fromValue((void*)f.second.get()));
+		sorted_formats.push_back(f.second);
+	}
+
+	std::sort(sorted_formats.begin(), sorted_formats.end(),
+		[](const shared_ptr<OutputFormat> &a, const shared_ptr<OutputFormat> &b) {
+			return QString::fromStdString(a->description()).compare(
+				QString::fromStdString(b->description()), Qt::CaseInsensitive) < 0;
+		});
+
+	const bool standalone_submenu = open_actions.empty();
+	for (const shared_ptr<OutputFormat> &fmt : sorted_formats) {
+		const QString desc = QString::fromStdString(fmt->description());
+		const QString label = standalone_submenu ?
+			tr("%1...").arg(desc) : tr("Export %1...").arg(desc);
+		QAction *const action = addAction(label);
+		action->setData(QVariant::fromValue((void*)fmt.get()));
 		mapper_.setMapping(action, action);
 		connect(action, SIGNAL(triggered()), &mapper_, SLOT(map()));
 	}
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 	connect(&mapper_, SIGNAL(mappedObject(QObject*)),
 		this, SLOT(on_action(QObject*)));
-#else
-	connect(&mapper_, SIGNAL(mapped(QObject*)),
-		this, SLOT(on_action(QObject*)));
-#endif
 }
 
 void ExportMenu::on_action(QObject *action)

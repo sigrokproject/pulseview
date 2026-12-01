@@ -19,21 +19,11 @@
 ## along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ##
 
-cmake_minimum_required(VERSION 2.8.12...3.31.5)
+cmake_minimum_required(VERSION 3.16...3.31.5)
 
 project(pulseview C CXX)
 
 include(GNUInstallDirs)
-
-# Let AUTOMOC and AUTOUIC process GENERATED files.
-if(POLICY CMP0071)
-	cmake_policy(SET CMP0071 NEW)
-endif()
-
-# Only interpret if() arguments as variables or keywords when unquoted.
-if(POLICY CMP0054)
-	cmake_policy(SET CMP0054 NEW)
-endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/CMake")
 
@@ -47,14 +37,15 @@ option(ENABLE_STACKTRACE "Enable stack trace when crashing" FALSE)
 option(ENABLE_DECODE "Build with libsigrokdecode" TRUE)
 option(ENABLE_FLOW "Build with libsigrokflow" FALSE)
 option(ENABLE_TESTS "Enable unit tests" FALSE)
-option(STATIC_PKGDEPS_LIBS "Statically link to (pkg-config) libraries" FALSE)
+if(WIN32)
+	set(PKGDEPS_STATIC_DEFAULT TRUE)
+else()
+	set(PKGDEPS_STATIC_DEFAULT FALSE)
+endif()
+option(STATIC_PKGDEPS_LIBS "Statically link to (pkg-config) libraries" ${PKGDEPS_STATIC_DEFAULT})
 option(ENABLE_TS_UPDATE "Update .ts source files (Qt l10n)" FALSE)
 
 if(WIN32)
-	# On Windows/MinGW we need to statically link to libraries.
-	# This option is user configurable, but enable it by default on win32.
-	set(STATIC_PKGDEPS_LIBS TRUE)
-
 	# Windows does not support UNIX signals.
 	set(ENABLE_SIGNALS FALSE)
 endif()
@@ -64,12 +55,6 @@ if(NOT CMAKE_BUILD_TYPE)
 	"Choose the type of build (None, Debug, Release, RelWithDebInfo, MinSizeRel)."
 	FORCE)
 endif()
-
-#===============================================================================
-#= Documentation
-#-------------------------------------------------------------------------------
-
-add_subdirectory(manual)
 
 #===============================================================================
 #= Dependencies
@@ -83,42 +68,17 @@ include(memaccess)
 
 find_package(PkgConfig)
 
-if(CMAKE_VERSION VERSION_EQUAL "3.8.0" OR CMAKE_VERSION VERSION_GREATER "3.8.0")
-	check_cxx_compiler_flag("-std=c++17" HAVE_STD_CXX_17)
-	check_cxx_compiler_flag("-std=c++14" HAVE_STD_CXX_14)
-	check_cxx_compiler_flag("-std=c++11" HAVE_STD_CXX_11)
-	if(HAVE_STD_CXX_17)
-		message(STATUS "Using C++17 for the application build")
-		set(CMAKE_CXX_STANDARD 17)
-		set(REQUIRED_STD_CXX_FLAGS "-std=c++17")
-	elseif(HAVE_STD_CXX_14)
-		message(STATUS "Using C++14 for the application build")
-		set(CMAKE_CXX_STANDARD 14)
-		set(REQUIRED_STD_CXX_FLAGS "-std=c++14")
-	elseif(HAVE_STD_CXX_11)
-		message(STATUS "Using C++11 for the application build")
-		set(CMAKE_CXX_STANDARD 11)
-		set(REQUIRED_STD_CXX_FLAGS "-std=c++11")
-	else()
-		message(FATAL_ERROR "Need modern C++, at least language standard 11")
-	endif()
+check_cxx_compiler_flag("-std=c++17" HAVE_STD_CXX_17)
+if(HAVE_STD_CXX_17)
+	message(STATUS "Using C++17 for the application build")
+	set(CMAKE_CXX_STANDARD 17)
+	set(CMAKE_CXX_STANDARD_REQUIRED ON)
+	set(REQUIRED_STD_CXX_FLAGS "-std=c++17")
 else()
-	check_cxx_compiler_flag("-std=c++14" HAVE_STD_CXX_14)
-	check_cxx_compiler_flag("-std=c++11" HAVE_STD_CXX_11)
-	if(HAVE_STD_CXX_14)
-		message(STATUS "Using C++14 for the application build")
-		set(CMAKE_CXX_STANDARD 14)
-		set(REQUIRED_STD_CXX_FLAGS "-std=c++14")
-	elseif(HAVE_STD_CXX_11)
-		message(STATUS "Using C++11 for the application build")
-		set(CMAKE_CXX_STANDARD 11)
-		set(REQUIRED_STD_CXX_FLAGS "-std=c++11")
-	else()
-		message(FATAL_ERROR "Need modern C++, at least language standard 11")
-	endif()
+	message(FATAL_ERROR "Need a C++17-capable compiler (required by Qt 6)")
 endif()
 
-list(APPEND PKGDEPS glib-2.0>=2.28.0)
+list(APPEND PKGDEPS glib-2.0>=2.28.0 libzip>=0.11)
 
 # Try to find the prefered glibmm-2.4. If not found then add glibmm-2.68
 # to the dependency list.
@@ -141,10 +101,6 @@ if(ENABLE_DECODE)
 	list(APPEND PKGDEPS libsigrokdecode>=0.5.2)
 endif()
 
-if(ANDROID)
-	list(APPEND PKGDEPS libsigrokandroidutils>=0.1.0)
-endif()
-
 pkg_check_modules(LIBSRCXX ${LIBSR_CXX_BINDING})
 if(NOT LIBSRCXX_FOUND OR NOT LIBSRCXX_VERSION)
 	message(FATAL_ERROR "libsigrok C++ bindings missing, check libsigrok's 'configure' output (missing dependencies?)")
@@ -153,35 +109,21 @@ pkg_check_modules(PKGDEPS REQUIRED ${PKGDEPS})
 
 set(CMAKE_AUTOMOC TRUE)
 
-# Check for Qt5, and check for Qt6 if Qt5 is not found.
+# Require Qt 6 (>= 6.2).
 set(QT_COMPONENTS Core Gui LinguistTools Widgets Svg)
-find_package(Qt5 5.3 QUIET COMPONENTS Core)
-if(Qt5_FOUND)
-	find_package(Qt5 5.3 COMPONENTS ${QT_COMPONENTS} REQUIRED)
-	message(STATUS "Qt version: ${Qt5_VERSION}")
-else()
-	find_package(Qt6 6.2 COMPONENTS ${QT_COMPONENTS} REQUIRED)
-	message(STATUS "Qt version: ${Qt6_VERSION}")
-endif()
+find_package(Qt6 6.2 COMPONENTS ${QT_COMPONENTS} REQUIRED)
+message(STATUS "Qt version: ${Qt6_VERSION}")
 
 if(WIN32)
-	# MXE workaround: Use pkg-config to find Qt5 and Qt6 libs.
+	# MXE workaround: Use pkg-config to find Qt6 libs.
 	# https://github.com/mxe/mxe/issues/1642
 	# Not required (and doesn't work) on MSYS2.
 	if(NOT DEFINED ENV{MSYSTEM})
-		if(Qt5_FOUND)
-			pkg_check_modules(QT5ALL REQUIRED Qt5Widgets>=5.3 Qt5Gui>=5.3 Qt5Svg>=5.3)
-		else()
-			pkg_check_modules(QT6ALL REQUIRED Qt6Widgets>=6.2 Qt6Gui>=6.2 Qt6Svg>=6.2)
-		endif()
+		pkg_check_modules(QT6ALL REQUIRED Qt6Widgets>=6.2 Qt6Gui>=6.2 Qt6Svg>=6.2)
 	endif()
 endif()
 
-if(Qt5_FOUND)
-	set(QT_LIBRARIES Qt5::Gui Qt5::Widgets Qt5::Svg)
-else()
-	set(QT_LIBRARIES Qt6::Gui Qt6::Widgets Qt6::Svg)
-endif()
+set(QT_LIBRARIES Qt6::Gui Qt6::Widgets Qt6::Svg)
 
 set(BOOSTCOMPS filesystem serialization)
 if(ENABLE_TESTS)
@@ -273,6 +215,45 @@ if(ENABLE_DECODE)
 	cmake_pop_check_state()
 endif()
 
+cmake_push_check_state()
+set(CMAKE_REQUIRED_INCLUDES "${PKGDEPS_INCLUDE_DIRS}")
+set(CMAKE_REQUIRED_LIBRARIES "${PKGDEPS_LIBRARIES}")
+foreach (LPATH ${PKGDEPS_LIBRARY_DIRS})
+	list(APPEND CMAKE_REQUIRED_LINK_OPTIONS "-L${LPATH}")
+endforeach ()
+check_cxx_source_compiles("
+#include <libsigrokcxx/libsigrokcxx.hpp>
+int main()
+{
+	auto k = sigrok::ConfigKey::CAPTURE_STATUS;
+	return k ? SR_CONF_CAPTURE_STATUS : 0;
+}
+" HAVE_SR_CONF_CAPTURE_STATUS)
+check_cxx_source_compiles("
+#include <libsigrokcxx/libsigrokcxx.hpp>
+int main()
+{
+	auto k = sigrok::ConfigKey::CAPTURE_ERROR;
+	return k ? SR_CONF_CAPTURE_ERROR : 0;
+}
+" HAVE_SR_CONF_CAPTURE_ERROR)
+check_cxx_source_compiles("
+#include <libsigrokcxx/libsigrokcxx.hpp>
+int main()
+{
+	auto k = sigrok::ConfigKey::TRIGGER_OPTIONS;
+	return k ? 1 : 0;
+}
+" HAVE_SR_CONF_TRIGGER_OPTIONS)
+check_cxx_source_compiles("
+#include <libsigrokcxx/libsigrokcxx.hpp>
+int main()
+{
+	return SR_CONF_DUTY_CYCLE;
+}
+" HAVE_SR_CONF_DUTY_CYCLE)
+cmake_pop_check_state()
+
 #===============================================================================
 #= System Introspection
 #-------------------------------------------------------------------------------
@@ -284,7 +265,7 @@ memaccess_check_unaligned_le(HAVE_UNALIGNED_LITTLE_ENDIAN_ACCESS)
 #-------------------------------------------------------------------------------
 
 set(PV_TITLE PulseView)
-set(PV_VERSION_STRING "0.5.0")
+set(PV_VERSION_STRING "1.2.0")
 
 if(GLIBMM_2_4_FOUND)
 	set(PV_GLIBMM_VERSION ${PKGDEPS_glibmm-2.4_VERSION})
@@ -336,8 +317,13 @@ set(pulseview_SOURCES
 	pv/logging.cpp
 	pv/mainwindow.cpp
 	pv/metadata_obj.cpp
+	pv/capturecollection.cpp
 	pv/session.cpp
+	pv/triggersettings.cpp
+	pv/triggersequence.cpp
 	pv/storesession.cpp
+	pv/workspace.cpp
+	pv/iconhelper.cpp
 	pv/util.cpp
 	pv/binding/binding.cpp
 	pv/binding/inputoutput.cpp
@@ -359,6 +345,7 @@ set(pulseview_SOURCES
 	pv/dialogs/inputoutputoptions.cpp
 	pv/dialogs/settings.cpp
 	pv/dialogs/storeprogress.cpp
+	pv/dialogs/triggereditor.cpp
 	pv/popups/deviceoptions.cpp
 	pv/popups/channels.cpp
 	pv/prop/bool.cpp
@@ -391,6 +378,7 @@ set(pulseview_SOURCES
 	pv/views/trace/viewitem.cpp
 	pv/views/trace/viewitemowner.cpp
 	pv/views/trace/viewitempaintparams.cpp
+	pv/views/trace/overviewminimap.cpp
 	pv/views/trace/viewport.cpp
 	pv/views/trace/viewwidget.cpp
 	pv/views/viewbase.cpp
@@ -428,6 +416,7 @@ set(pulseview_HEADERS
 	pv/dialogs/inputoutputoptions.hpp
 	pv/dialogs/settings.hpp
 	pv/dialogs/storeprogress.hpp
+	pv/dialogs/triggereditor.hpp
 	pv/popups/channels.hpp
 	pv/popups/deviceoptions.hpp
 	pv/prop/bool.hpp
@@ -455,6 +444,7 @@ set(pulseview_HEADERS
 	pv/views/trace/triggermarker.hpp
 	pv/views/trace/view.hpp
 	pv/views/trace/viewitem.hpp
+	pv/views/trace/overviewminimap.hpp
 	pv/views/trace/viewport.hpp
 	pv/views/trace/viewwidget.hpp
 	pv/views/viewbase.hpp
@@ -515,23 +505,12 @@ endif()
 
 if(WIN32)
 	# Use the sigrok icon for the pulseview.exe executable.
-	set(CMAKE_RC_COMPILE_OBJECT "${CMAKE_RC_COMPILER} -O coff -I${CMAKE_CURRENT_SOURCE_DIR} <SOURCE> <OBJECT>")
+	set(CMAKE_RC_COMPILE_OBJECT "\"${CMAKE_RC_COMPILER}\" -O coff -I\"${CMAKE_CURRENT_SOURCE_DIR}\" <SOURCE> <OBJECT>")
 	enable_language(RC)
 	list(APPEND pulseview_SOURCES pulseviewico.rc)
 endif()
 
-if(ANDROID)
-	list(APPEND pulseview_SOURCES
-		android/assetreader.cpp
-		android/loghandler.cpp
-	)
-endif()
-
-if(Qt5_FOUND)
-	qt5_add_resources(pulseview_RESOURCES_RCC ${pulseview_RESOURCES})
-else()
-	qt6_add_resources(pulseview_RESOURCES_RCC ${pulseview_RESOURCES})
-endif()
+qt6_add_resources(pulseview_RESOURCES_RCC ${pulseview_RESOURCES})
 
 #===============================================================================
 #= Translations
@@ -543,19 +522,11 @@ if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
 	configure_file("translations.qrc" "translations.qrc" COPYONLY)
 endif ()
 
-if(Qt5_FOUND)
-	qt5_add_translation(QM_FILES ${TS_FILES})
-	qt5_add_resources(pulseview_RESOURCES_RCC ${CMAKE_BINARY_DIR}/translations.qrc)
-	if (ENABLE_TS_UPDATE)
-		qt5_create_translation(QM_FILES ${pulseview_SOURCES} ${TS_FILES})
-	endif ()
-else()
-	qt6_add_translation(QM_FILES ${TS_FILES})
-	qt6_add_resources(pulseview_RESOURCES_RCC ${CMAKE_BINARY_DIR}/translations.qrc)
-	if (ENABLE_TS_UPDATE)
-		qt6_create_translation(QM_FILES ${pulseview_SOURCES} ${TS_FILES})
-	endif ()
-endif()
+qt6_add_translation(QM_FILES ${TS_FILES})
+qt6_add_resources(pulseview_RESOURCES_RCC ${CMAKE_BINARY_DIR}/translations.qrc)
+if (ENABLE_TS_UPDATE)
+	qt6_create_translation(QM_FILES ${pulseview_SOURCES} ${TS_FILES})
+endif ()
 
 #===============================================================================
 #= Global Definitions
@@ -631,24 +602,15 @@ else()
 	list(APPEND PULSEVIEW_LINK_LIBS ${PKGDEPS_LIBRARIES})
 endif()
 
-if(WIN32)
+get_target_property(QT_CORE_LIBRARY_TYPE Qt6::Core TYPE)
+if(WIN32 AND QT_CORE_LIBRARY_TYPE STREQUAL "STATIC_LIBRARY")
 	# On Windows we need to statically link the libqsvg imageformat
 	# plugin (and the QtSvg component) for SVG graphics/icons to work.
-	# We also need QWindowsIntegrationPlugin, Qt5PlatformSupport (only for
-	# Qt < 5.8.0), and all Qt libs and their dependencies.
+	# We also need QWindowsIntegrationPlugin and all Qt libs and their dependencies.
 	add_definitions(-DQT_STATICPLUGIN)
-	if(Qt5_FOUND)
-		list(APPEND PULSEVIEW_LINK_LIBS Qt5::QSvgPlugin)
-		list(APPEND PULSEVIEW_LINK_LIBS Qt5::QWindowsIntegrationPlugin)
-		if(Qt5Gui_VERSION VERSION_LESS 5.8.0)
-			list(APPEND PULSEVIEW_LINK_LIBS -lQt5PlatformSupport)
-		endif()
-		list(APPEND PULSEVIEW_LINK_LIBS ${QT5ALL_LDFLAGS})
-	else()
-		list(APPEND PULSEVIEW_LINK_LIBS Qt6::QSvgPlugin)
-		list(APPEND PULSEVIEW_LINK_LIBS Qt6::QWindowsIntegrationPlugin)
-		list(APPEND PULSEVIEW_LINK_LIBS ${QT6ALL_LDFLAGS})
-	endif()
+	list(APPEND PULSEVIEW_LINK_LIBS Qt6::QSvgPlugin)
+	list(APPEND PULSEVIEW_LINK_LIBS Qt6::QWindowsIntegrationPlugin)
+	list(APPEND PULSEVIEW_LINK_LIBS ${QT6ALL_LDFLAGS})
 endif()
 
 if(ENABLE_STACKTRACE)
@@ -656,16 +618,8 @@ if(ENABLE_STACKTRACE)
 	link_libraries("-no-pie -fno-pie")
 endif()
 
-if(ANDROID)
-	list(APPEND PULSEVIEW_LINK_LIBS "-llog")
-endif()
-
 set(INPUT_FILES_LIST ${pulseview_SOURCES} ${pulseview_RESOURCES_RCC} ${QM_FILES})
-if(ANDROID)
-	add_library(${PROJECT_NAME} SHARED ${INPUT_FILES_LIST})
-else()
-	add_executable(${PROJECT_NAME} ${INPUT_FILES_LIST})
-endif()
+add_executable(${PROJECT_NAME} ${INPUT_FILES_LIST})
 
 target_link_libraries(${PROJECT_NAME} ${PULSEVIEW_LINK_LIBS})
 
@@ -681,9 +635,6 @@ endif()
 # Install the executable.
 install(TARGETS ${PROJECT_NAME} DESTINATION bin/)
 
-# Install the manpage.
-install(FILES doc/pulseview.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1 COMPONENT doc)
-
 # Install the desktop file.
 install(FILES contrib/org.sigrok.PulseView.desktop DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
 
@@ -694,9 +645,6 @@ install(FILES contrib/org.sigrok.PulseView.appdata.xml DESTINATION ${CMAKE_INSTA
 install(FILES icons/pulseview.png DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48/apps)
 install(FILES icons/pulseview.svg DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/scalable/apps)
 
-# Generate Windows installer script.
-configure_file(contrib/pulseview_cross.nsi.in ${CMAKE_CURRENT_BINARY_DIR}/contrib/pulseview_cross.nsi @ONLY)
-
 #===============================================================================
 #= Packaging (handled by CPack)
 #-------------------------------------------------------------------------------
@@ -704,7 +652,7 @@ configure_file(contrib/pulseview_cross.nsi.in ${CMAKE_CURRENT_BINARY_DIR}/contri
 set(CPACK_PACKAGE_VERSION_MAJOR ${PV_VERSION_MAJOR})
 set(CPACK_PACKAGE_VERSION_MINOR ${PV_VERSION_MINOR})
 set(CPACK_PACKAGE_VERSION_PATCH ${PV_VERSION_MICRO})
-set(CPACK_PACKAGE_DESCRIPTION_FILE ${CMAKE_CURRENT_SOURCE_DIR}/README)
+set(CPACK_PACKAGE_DESCRIPTION_FILE ${CMAKE_CURRENT_SOURCE_DIR}/README.md)
 set(CPACK_RESOURCE_FILE_LICENSE ${CMAKE_CURRENT_SOURCE_DIR}/COPYING)
 set(CPACK_SOURCE_IGNORE_FILES ${CMAKE_CURRENT_BINARY_DIR} ".gitignore" ".git")
 set(CPACK_SOURCE_PACKAGE_FILE_NAME "${CMAKE_PROJECT_NAME}-${PV_VERSION_STRING}")
@@ -720,4 +668,13 @@ if(ENABLE_TESTS)
 	add_subdirectory(test)
 	enable_testing()
 	add_test(test ${CMAKE_CURRENT_BINARY_DIR}/test/pulseview-test)
+
+	# Isolate the allocation overrides from the application and Boost tests.
+	add_executable(segment-allocation-test
+		test/segment_allocation.cpp
+		pv/data/segment.cpp
+		pv/data/segment.hpp
+	)
+	target_link_libraries(segment-allocation-test ${QT_LIBRARIES})
+	add_test(segment-allocation segment-allocation-test)
 endif()

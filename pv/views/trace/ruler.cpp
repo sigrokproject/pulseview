@@ -68,7 +68,8 @@ Ruler::Ruler(View &parent) :
 QSize Ruler::sizeHint() const
 {
 	const int text_height = calculate_text_height();
-	return QSize(0, RulerHeight * text_height);
+	return QSize(0, RulerHeight * text_height +
+		(view_.idle_time_map().empty() ? 0 : 3 * text_height + 8));
 }
 
 QSize Ruler::extended_size_hint() const
@@ -120,12 +121,12 @@ QString Ruler::format_time_with_distance(
 
 pv::util::Timestamp Ruler::get_absolute_time_from_x_pos(uint32_t x) const
 {
-	return view_.offset() + ((double)x + 0.5) * view_.scale();
+	return view_.pixel_to_time(double(x) + 0.5);
 }
 
 pv::util::Timestamp Ruler::get_ruler_time_from_x_pos(uint32_t x) const
 {
-	return view_.ruler_offset() + ((double)x + 0.5) * view_.scale();
+	return view_.pixel_to_time(double(x) + 0.5) + view_.zero_offset();
 }
 
 pv::util::Timestamp Ruler::get_ruler_time_from_absolute_time(const pv::util::Timestamp& abs_time) const
@@ -146,6 +147,9 @@ void Ruler::contextMenuEvent(QContextMenuEvent *event)
 	if (event->isAccepted())
 		return;
 
+	// Save the place of the click in the popup menu
+	// so that it can be used when a popup menu action is selected
+	// and needs to know the mouse position in the ruler
 	context_menu_x_pos_ = event->pos().x();
 
 	QMenu *const menu = new QMenu(this);
@@ -242,11 +246,7 @@ shared_ptr<ViewItem> Ruler::get_mouse_over_item(const QPoint &pt)
 
 void Ruler::mouseDoubleClickEvent(QMouseEvent *event)
 {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 	hover_item_ = view_.add_flag(get_absolute_time_from_x_pos(event->pos().x()));
-#else
-	hover_item_ = view_.add_flag(get_absolute_time_from_x_pos(event->x()));
-#endif
 }
 
 void Ruler::paintEvent(QPaintEvent*)
@@ -261,13 +261,40 @@ void Ruler::paintEvent(QPaintEvent*)
 				this->view_.tick_precision());
 		};
 
-		tick_position_cache_ = calculate_tick_positions(
+		if (view_.idle_time_map().empty())
+			tick_position_cache_ = calculate_tick_positions(
 			view_.tick_period(),
 			view_.ruler_offset(),
 			view_.scale(),
 			width(),
 			view_.minor_tick_count(),
 			ffunc);
+		else {
+			// Under idle compression, real-time ticks are piecewise uniform only
+			// between collapsed gaps. Generate ticks independently on each visible
+			// uncompressed interval [left, gap->begin) and clip to [0, span].
+			tick_position_cache_ = TickPositions();
+			const auto right = view_.pixel_to_time(width());
+			auto left = view_.pixel_to_time(0);
+			auto add_ticks = [&](const pv::util::Timestamp& begin, const pv::util::Timestamp& end) {
+				if (end <= begin) return;
+				const double x = view_.time_to_pixel(begin);
+				const double span = view_.time_to_pixel(end) - x;
+				const auto ticks = calculate_tick_positions(view_.tick_period(),
+					begin + view_.zero_offset(), view_.scale(), int(ceil(span)),
+					view_.minor_tick_count(), ffunc);
+				for (const auto& tick : ticks.major)
+					if (tick.first >= 0 && tick.first <= span)
+						tick_position_cache_->major.emplace_back(x + tick.first, tick.second);
+				for (const auto tick : ticks.minor)
+					if (tick >= 0 && tick <= span) tick_position_cache_->minor.push_back(x + tick);
+			};
+			for (const auto gap : view_.visible_idle_gaps(width())) {
+				add_ticks(left, min(gap->begin, right));
+				left = max(left, gap->end);
+			}
+			add_ticks(left, right);
+		}
 	}
 
 	const int ValueMargin = 3;
@@ -278,20 +305,26 @@ void Ruler::paintEvent(QPaintEvent*)
 	const int minor_tick_y1 = (major_tick_y1 + ruler_height) / 2;
 
 	QPainter p(this);
+	const QFontMetrics fm(font());
+	const QColor fg_color = palette().color(foregroundRole());
 
 	// Draw the tick marks
-	p.setPen(palette().color(foregroundRole()));
+	p.setPen(fg_color);
 
+	const int leftedge = 0;
+	const int rightedge = width();
+	int last_label_right = INT_MIN;
 	for (const auto& tick: tick_position_cache_->major) {
-		const int leftedge = 0;
-		const int rightedge = width();
 		const int x_tick = tick.first;
 		if ((x_tick > leftedge) && (x_tick < rightedge)) {
-			const int x_left_bound = util::text_width(QFontMetrics(font()), tick.second) / 2;
+			const int x_left_bound = util::text_width(fm, tick.second) / 2;
 			const int x_right_bound = rightedge - x_left_bound;
 			const int x_legend = min(max(x_tick, x_left_bound), x_right_bound);
-			p.drawText(x_legend, ValueMargin, 0, text_height,
-				AlignCenter | AlignTop | TextDontClip, tick.second);
+			if (x_legend - x_left_bound > last_label_right + 6) {
+				p.drawText(x_legend, ValueMargin, 0, text_height,
+					AlignCenter | AlignTop | TextDontClip, tick.second);
+				last_label_right = x_legend + x_left_bound;
+			}
 			p.drawLine(QPointF(x_tick, major_tick_y1),
 			QPointF(tick.first, ruler_height));
 		}
@@ -300,6 +333,22 @@ void Ruler::paintEvent(QPaintEvent*)
 	for (const auto& tick: tick_position_cache_->minor) {
 		p.drawLine(QPointF(tick, minor_tick_y1),
 				QPointF(tick, ruler_height));
+	}
+
+	const QColor gap_fill(150, 130, 60, 35);
+	for (const auto gap : view_.visible_idle_gaps(width())) {
+		const double x1 = max(0.0, view_.time_to_pixel(gap->begin));
+		const double x2 = min(double(width()), view_.time_to_pixel(gap->end));
+		if (x2 <= x1) continue;
+		p.fillRect(QRectF(x1, 0, x2 - x1, height()), gap_fill);
+		p.setPen(fg_color);
+		const QString duration = util::format_time_si(gap->end - gap->begin,
+			util::SIPrefix::unspecified, 3, "s", false);
+		const QString label = duration; // Keep the unit visible in narrow bands.
+		p.drawText(QRectF(x1, ruler_height + ValueMargin, x2 - x1, text_height), Qt::AlignCenter,
+			fm.elidedText(label, Qt::ElideRight, int(x2 - x1)));
+		p.drawLine(QPointF(x1, major_tick_y1), QPointF(x1 + 4, ruler_height));
+		p.drawLine(QPointF(x2 - 4, major_tick_y1), QPointF(x2, ruler_height));
 	}
 
 	// Draw the hover mark
@@ -361,6 +410,8 @@ TickPositions Ruler::calculate_tick_positions(
 	const pv::util::Timestamp first_minor_division = ceil(offset / minor_period);
 	const pv::util::Timestamp t0 = first_major_division * major_period;
 
+	// Start one minor division left of `offset` so partially visible labels
+	// overhanging the left edge are still considered.
 	int division = (round(first_minor_division -
 		first_major_division * minor_tick_count)).convert_to<int>() - 1;
 
@@ -371,7 +422,8 @@ TickPositions Ruler::calculate_tick_positions(
 		x = ((t - offset) / scale).convert_to<double>();
 
 		if (division % minor_tick_count == 0) {
-			// Recalculate 't' without using 'minor_period' which is a fraction
+			// Recalculate 't' directly from major_period to avoid repeating-fraction
+			// drift from minor_period (e.g. major_period / 4 or / 5).
 			t = t0 + division / minor_tick_count * major_period;
 			tp.major.emplace_back(x, format_function(t));
 		} else {
@@ -387,8 +439,12 @@ TickPositions Ruler::calculate_tick_positions(
 void Ruler::on_hover_point_changed(const QWidget* widget, const QPoint &hp)
 {
 	(void)widget;
-	(void)hp;
 
+	// The ruler's hover arrow depends only on X; skip repaints on vertical-only motion.
+	if (hp.x() == last_hover_x_)
+		return;
+
+	last_hover_x_ = hp.x();
 	update();
 }
 
@@ -399,12 +455,12 @@ void Ruler::invalidate_tick_position_cache()
 
 void Ruler::on_createMarker()
 {
-	hover_item_ = view_.add_flag(get_absolute_time_from_x_pos(mouse_down_point_.x()));
+	hover_item_ = view_.add_flag(get_absolute_time_from_x_pos(context_menu_x_pos_));
 }
 
 void Ruler::on_setZeroPosition()
 {
-	view_.set_zero_position(get_absolute_time_from_x_pos(mouse_down_point_.x()));
+	view_.set_zero_position(get_absolute_time_from_x_pos(context_menu_x_pos_));
 }
 
 void Ruler::on_resetZeroPosition()

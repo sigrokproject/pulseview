@@ -46,6 +46,7 @@ using std::vector;
 using std::shared_ptr;
 
 using pv::data::decode::Annotation;
+using pv::data::decode::AnnotationLodItem;
 using pv::data::decode::DecodeBinaryClassInfo;
 using pv::data::decode::DecodeChannel;
 using pv::data::decode::Decoder;
@@ -77,10 +78,13 @@ struct DecodeBinaryClass
 
 struct DecodeSegment
 {
-	// Constructor is a no-op
-	DecodeSegment() { };
-	// Copy constructor is a no-op
-	DecodeSegment(DecodeSegment&& ds) { (void)ds; qCritical() << "Empty DecodeSegment copy constructor called"; };
+	DecodeSegment() :
+		start_time(0),
+		samplerate(0),
+		samples_decoded_incl(0),
+		samples_decoded_excl(0)
+	{}
+	DecodeSegment(DecodeSegment&& ds) = default;
 
 	map<const Row*, RowData> annotation_rows;  // Note: Row is the same for all segments while RowData is not
 	pv::util::Timestamp start_time;
@@ -161,18 +165,23 @@ public:
 
 	uint64_t get_annotation_count(const Row* row, uint32_t segment_id) const;
 
+	uint64_t get_approx_annotation_count(const Row* row, uint32_t segment_id,
+		uint64_t start_sample, uint64_t end_sample) const;
+
 	/**
-	 * Extracts annotations from a single row into a vector.
-	 * Note: The annotations may be unsorted and only annotations that fully
-	 * fit into the sample range are considered.
+	 * Extracts visible annotations from a single row that overlap
+	 * [start_sample, end_sample] into dest in start_sample order.
 	 */
 	void get_annotation_subset(deque<const Annotation*> &dest, const Row* row,
 		uint32_t segment_id, uint64_t start_sample, uint64_t end_sample) const;
 
+	void get_annotation_lod(vector<AnnotationLodItem> &dest, const Row* row,
+		uint32_t segment_id, const vector<uint64_t> &pixel_samples,
+		int left_x) const;
+
 	/**
-	 * Extracts annotations from all rows into a vector.
-	 * Note: The annotations may be unsorted and only annotations that fully
-	 * fit into the sample range are considered.
+	 * Extracts visible annotations from all rows that overlap
+	 * [start_sample, end_sample] into dest (ordered per row by start_sample).
 	 */
 	void get_annotation_subset(deque<const Annotation*> &dest, uint32_t segment_id,
 		uint64_t start_sample, uint64_t end_sample) const;
@@ -182,10 +191,12 @@ public:
 	void get_binary_data_chunk(uint32_t segment_id, const Decoder* dec,
 		uint32_t bin_class_id, uint32_t chunk_id, const vector<uint8_t> **dest,
 		uint64_t *size);
+	// Merges whole binary chunks whose start sample lies in [start_sample, end_sample).
 	void get_merged_binary_data_chunks_by_sample(uint32_t segment_id,
 		const Decoder* dec, uint32_t bin_class_id,
 		uint64_t start_sample, uint64_t end_sample,
 		vector<uint8_t> *dest) const;
+	// Merges whole binary chunks overlapping byte offsets [start, end) (chunks are not sliced).
 	void get_merged_binary_data_chunks_by_offset(uint32_t segment_id,
 		const Decoder* dec, uint32_t bin_class_id,
 		uint64_t start, uint64_t end,
@@ -200,6 +211,10 @@ public:
 	virtual void restore_settings(QSettings &settings);
 
 private:
+	const RowData* find_row_data(const Row* row, uint32_t segment_id) const;
+	const DecodeBinaryClass* find_binary_class(uint32_t segment_id,
+		const Decoder* dec, uint32_t bin_class_id) const;
+
 	bool all_input_segments_complete(uint32_t segment_id) const;
 	uint32_t get_input_segment_count() const;
 	double get_input_samplerate(uint32_t segment_id) const;
@@ -217,6 +232,7 @@ private:
 		const shared_ptr<const LogicSegment> input_segment);
 	void decode_proc();
 
+	void apply_srd_metadata_and_options();
 	void start_srd_session();
 	void terminate_srd_session();
 	void stop_srd_session();
@@ -253,6 +269,11 @@ private:
 
 	vector<decode::DecodeChannel> channels_;
 
+	// Two-stage background pipeline:
+	//   input LogicSegments -> logic_mux_thread_ -> logic_mux_data_
+	//                       -> decode_thread_ -> srd_session_ -> segments_
+	// Shutdown must always join decode_thread_ before logic_mux_thread_ and
+	// both before tearing down srd_session_.
 	struct srd_session *srd_session_;
 
 	shared_ptr<Logic> logic_mux_data_;
@@ -268,6 +289,8 @@ private:
 	mutable mutex input_mutex_, output_mutex_, decode_pause_mutex_, logic_mux_mutex_;
 	mutable condition_variable decode_input_cond_, decode_pause_cond_,
 		logic_mux_cond_;
+	bool decode_wakeup_ = false;
+	bool logic_mux_wakeup_ = false;
 
 	std::thread decode_thread_, logic_mux_thread_;
 	atomic<bool> decode_interrupt_, logic_mux_interrupt_;

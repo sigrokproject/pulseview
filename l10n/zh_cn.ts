@@ -2,9 +2,52 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN" sourcelanguage="en">
 <context>
+    <name>AnnotationCollectionModel</name>
+    <message>
+        <location filename="../pv/views/tabular_decoder/model.cpp" line="54"/>
+        <source>Sample</source>
+        <translation type="unfinished">采样</translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/model.cpp" line="55"/>
+        <source>Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/model.cpp" line="56"/>
+        <source>Decoder</source>
+        <translation type="unfinished">解码器</translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/model.cpp" line="57"/>
+        <source>Ann Row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/model.cpp" line="58"/>
+        <source>Ann Class</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/model.cpp" line="59"/>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/model.cpp" line="83"/>
+        <source>s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/model.cpp" line="83"/>
+        <source>sa</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Application</name>
     <message>
-        <location filename="../pv/application.cpp" line="135"/>
+        <location filename="../pv/application.cpp" line="133"/>
         <source>Some parts of the application may still use the previous language. Re-opening the affected windows or restarting the application will remedy this.</source>
         <translation>应用程序的某些部分可能仍然使用以前的语言。重新打开受影响的窗口或重新启动应用程序将解决此问题。</translation>
     </message>
@@ -12,7 +55,7 @@
 <context>
     <name>QApplication</name>
     <message>
-        <location filename="../pv/devicemanager.cpp" line="274"/>
+        <location filename="../pv/devicemanager.cpp" line="303"/>
         <source>Error when scanning device driver &apos;%1&apos;: %2</source>
         <translation>扫描设备驱动程序时出错 &apos;%1&apos;: %2</translation>
     </message>
@@ -43,179 +86,1286 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../main.cpp" line="116"/>
+        <location filename="../main.cpp" line="114"/>
         <source>Stack trace of previous crash:</source>
         <translation>跟踪上次崩溃日志：</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="130"/>
+        <location filename="../main.cpp" line="128"/>
         <source>Don&apos;t show this message again</source>
         <translation>不再显示此消息</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="133"/>
+        <location filename="../main.cpp" line="131"/>
         <source>When %1 last crashed, it created a stack trace.
 A human-readable form has been saved to disk and was written to the log. You may access it from the settings dialog.</source>
         <translation>上次崩溃时 %1 ，创建了日志文件。
 可在 设置\Logging 中查看。</translation>
     </message>
     <message>
-        <location filename="../pv/devicemanager.cpp" line="65"/>
+        <location filename="../pv/devicemanager.cpp" line="66"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../pv/devicemanager.cpp" line="96"/>
+        <location filename="../pv/devicemanager.cpp" line="97"/>
         <source>Scanning for devices that driver %1 can access...</source>
         <translation>正在扫描驱动程序 %1 可以访问的设备...</translation>
+    </message>
+    <message>
+        <location filename="../pv/prop/configerror.hpp" line="14"/>
+        <source>Device unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/prop/configerror.hpp" line="14"/>
+        <source>Device configuration failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/prop/configerror.hpp" line="15"/>
+        <source>Device unavailable. Reconnect USB, then use Connect to Device, Scan, and select the analyzer again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="335"/>
+        <source>Could not create temporary staging directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="382"/>
+        <source>Failed saving capture data for %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="410"/>
+        <source>Cannot create workspace archive &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="419"/>
+        <source>Failed to stage workspace manifest.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="426"/>
+        <source>Failed to add workspace manifest to archive.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="436"/>
+        <source>Failed to stage capture data &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="443"/>
+        <source>Failed to add &apos;%1&apos; to workspace archive.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="451"/>
+        <source>Failed to finalize workspace archive &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="460"/>
+        <source>Could not overwrite existing file &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="466"/>
+        <source>Could not save workspace file to &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="481"/>
+        <source>Cannot open workspace file &apos;%1&apos;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="493"/>
+        <source>Invalid pulseview.json in workspace file: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="501"/>
+        <source>File is not a valid PulseView2 workspace (.pv2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="511"/>
+        <source>Workspace file contains no sessions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/workspace.cpp" line="518"/>
+        <source>Could not create temporary directory for workspace data.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>pv</name>
+    <message>
+        <location filename="../pv/session.cpp" line="1980"/>
+        <source>Out of memory, acquisition stopped.</source>
+        <translation type="unfinished">内存不足，采集停止。</translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1985"/>
+        <source>Failed to stop acquisition after a capture error.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>pv::MainWindow</name>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="70"/>
-        <source>PulseView</source>
-        <translation>PulseView</translation>
+        <location filename="../pv/mainwindow.cpp" line="716"/>
+        <source>Import &amp;sigrok Capture (.sr)...</source>
+        <translation>导入 &amp;sigrok 捕获 (.sr)...</translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="284"/>
+        <location filename="../pv/mainwindow.cpp" line="726"/>
+        <source>Export &amp;sigrok Capture (.sr)...</source>
+        <translation>导出 &amp;sigrok 捕获 (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="735"/>
+        <source>Export Selected &amp;sigrok Capture (.sr)...</source>
+        <translation>导出选定的 &amp;sigrok 捕获 (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1338"/>
+        <location filename="../pv/mainwindow.cpp" line="1379"/>
+        <source>Overwrite Saved Annotations?</source>
+        <translation>覆盖已保存的注释？</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1339"/>
+        <location filename="../pv/mainwindow.cpp" line="1380"/>
+        <source>This capture has saved annotations that will be lost if you proceed.
+
+Consider creating a new session tab to keep this capture and its annotations.</source>
+        <translation>此捕获包含已保存的注释，继续操作将会丢失这些注释。
+
+如需保留此捕获及其注释，请考虑新建一个会话标签页。</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="417"/>
         <source>Decoder Selector</source>
         <translation>协议解码器</translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="337"/>
+        <location filename="../pv/mainwindow.cpp" line="470"/>
         <source>Session %1</source>
         <translation>会话 %1</translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="519"/>
-        <source>Create New Session</source>
-        <translation>创建新会话</translation>
+        <location filename="../pv/mainwindow.cpp" line="100"/>
+        <source>PulseView2</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="525"/>
-        <source>Start/Stop Acquisition</source>
-        <translation>开始/停止 采集</translation>
+        <location filename="../pv/mainwindow.cpp" line="322"/>
+        <location filename="../pv/mainwindow.cpp" line="354"/>
+        <source>Pop out view into its own window</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="533"/>
-        <source>Settings</source>
-        <translation>设置</translation>
+        <location filename="../pv/mainwindow.cpp" line="353"/>
+        <source>Dock view back into session tab</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="589"/>
-        <source>Reload</source>
-        <translation>重新加载</translation>
+        <location filename="../pv/mainwindow.cpp" line="675"/>
+        <source>&amp;File</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="589"/>
-        <location filename="../pv/mainwindow.cpp" line="592"/>
-        <source>Run</source>
-        <translation>开始</translation>
+        <location filename="../pv/mainwindow.cpp" line="678"/>
+        <source>&amp;New Capture Session</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="598"/>
-        <source>Stop</source>
-        <translation>停止</translation>
+        <location filename="../pv/mainwindow.cpp" line="680"/>
+        <source>Open a new capture session tab</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="644"/>
+        <location filename="../pv/mainwindow.cpp" line="683"/>
+        <location filename="../pv/mainwindow.cpp" line="2026"/>
+        <source>&amp;Close Capture Session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="685"/>
+        <source>Close the current capture session tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="691"/>
+        <source>Open &amp;Workspace...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="693"/>
+        <source>Open a PulseView2 workspace or session file (.pv2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="697"/>
+        <source>Save &amp;Workspace...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="699"/>
+        <source>Save all open sessions to a PulseView2 workspace file (.pv2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="703"/>
+        <source>Save Current Workspace S&amp;ession...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="704"/>
+        <source>Save the current session tab to a PulseView2 file (.pv2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="710"/>
+        <source>&amp;Open Capture Data...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="712"/>
+        <source>Open a saved sigrok capture data file (.sr)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="719"/>
+        <source>&amp;Save Capture Data...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="721"/>
+        <source>Save the current capture data as a .sr file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="728"/>
+        <source>Save Selected Capture &amp;Data...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="730"/>
+        <source>Save only the capture data between measurement cursors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="738"/>
+        <source>&amp;Import</source>
+        <translation type="unfinished">导入</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="750"/>
+        <source>&amp;Export</source>
+        <translation type="unfinished">导出</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="763"/>
+        <source>&amp;Quit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="766"/>
+        <source>Exit PulseView2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="770"/>
+        <source>&amp;Capture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="772"/>
+        <location filename="../pv/mainwindow.cpp" line="1073"/>
+        <location filename="../pv/mainwindow.cpp" line="1076"/>
+        <source>&amp;Run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="774"/>
+        <source>Start or stop data capture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="779"/>
+        <source>&amp;Connect to Device...</source>
+        <translation type="unfinished">连接到设备...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="780"/>
+        <source>Scan for and connect to a hardware analyzer or oscilloscope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="786"/>
+        <location filename="../pv/mainwindow.cpp" line="1131"/>
+        <source>&amp;Reconnect Last Device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="788"/>
+        <source>Rescan and reconnect to the last used hardware device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="794"/>
+        <location filename="../pv/mainwindow.cpp" line="1804"/>
+        <source>Reconnected to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="801"/>
+        <source>Device &amp;Configuration...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="802"/>
+        <source>Configure hardware-specific device options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="809"/>
+        <source>C&amp;hannels...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="810"/>
+        <source>Enable or disable individual channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="817"/>
+        <source>&amp;Triggers...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="818"/>
+        <source>Configure hardware trigger stages and conditions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="825"/>
+        <source>&amp;View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="829"/>
+        <source>New &amp;View</source>
+        <translation type="unfinished">新建视图</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="839"/>
+        <source>Protocol &amp;Decoder Table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="841"/>
+        <source>Open a searchable protocol decoder table synced with the waveform</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="851"/>
+        <source>Zoom &amp;In</source>
+        <translation type="unfinished">放大</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="859"/>
+        <source>Zoom &amp;Out</source>
+        <translation type="unfinished">缩小</translation>
+    </message>
+    <message>
         <location filename="../pv/mainwindow.cpp" line="867"/>
-        <location filename="../pv/mainwindow.cpp" line="893"/>
+        <source>Zoom to &amp;Fit</source>
+        <translation type="unfinished">适应窗口</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="885"/>
+        <source>Increase Channel &amp;Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="890"/>
+        <source>Make signal channels taller for easier viewing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="896"/>
+        <source>Decrease Channel H&amp;eight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="898"/>
+        <source>Make signal channels shorter to fit more on screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="904"/>
+        <source>Reset Channel Hei&amp;ght</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="906"/>
+        <source>Restore default signal channel height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="915"/>
+        <source>Show &amp;Cursors</source>
+        <translation type="unfinished">显示光标</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="923"/>
+        <source>Hover &amp;Measurements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="925"/>
+        <source>Show live frequency, period, pulse width, and duty cycle when hovering over logic pulses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="931"/>
+        <source>Compress &amp;Idle Intervals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="940"/>
+        <source>&amp;Sticky Scrolling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="943"/>
+        <source>Keep scrolling pinned to the latest incoming samples during capture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="947"/>
+        <source>Show Sampling &amp;Points</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="950"/>
+        <source>Highlight individual sample dots when zoomed in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="954"/>
+        <source>Show Analog Minor &amp;Grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="957"/>
+        <source>Display minor voltage division grid lines on analog traces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="961"/>
+        <source>Colored Signal &amp;Backgrounds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="964"/>
+        <source>Tint each trace row lightly with its signal color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="969"/>
+        <source>&amp;Tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="973"/>
+        <source>Add Protocol &amp;Decoder...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="975"/>
+        <source>Add a protocol decoder (I2C, SPI, UART, CAN, etc.)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="983"/>
+        <source>Add &amp;Math Channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="985"/>
+        <source>Add a formula-based math waveform channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="994"/>
+        <source>&amp;Preferences...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="997"/>
+        <source>Configure appearance, views, decoders, and logging</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1001"/>
+        <source>&amp;Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1004"/>
+        <source>&amp;Keyboard Shortcuts...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1005"/>
+        <source>View a quick reference of PulseView2 keyboard and mouse shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1010"/>
+        <source>Download &amp;Zadig</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1011"/>
+        <source>Open the Zadig Windows USB driver installer website</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1016"/>
+        <source>&amp;Sigrok website</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1017"/>
+        <source>Open the sigrok project website</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1022"/>
+        <source>&amp;Pulseview2 repo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1023"/>
+        <source>Open the PulseView2 GitHub repository</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1031"/>
+        <source>&amp;About PulseView2...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1033"/>
+        <source>Show PulseView2 version and library information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1073"/>
+        <source>&amp;Reload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1088"/>
+        <source>&amp;Busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1096"/>
+        <source>&amp;Cancel Trigger Wait</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1099"/>
+        <source>&amp;Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1132"/>
+        <location filename="../pv/mainwindow.cpp" line="1794"/>
+        <source>&amp;Reconnect %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1199"/>
+        <source>No active session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1204"/>
+        <source>No device selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1216"/>
+        <location filename="../pv/mainwindow.cpp" line="2080"/>
+        <source>Disconnected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1218"/>
+        <source>Stopping...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1222"/>
+        <location filename="../pv/mainwindow.cpp" line="2092"/>
+        <source>Ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1225"/>
+        <source>Waiting for trigger...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1228"/>
+        <source>Capturing...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1277"/>
+        <location filename="../pv/mainwindow.cpp" line="1627"/>
+        <location filename="../pv/mainwindow.cpp" line="1653"/>
         <source>Confirmation</source>
         <translation>确认</translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="645"/>
+        <location filename="../pv/mainwindow.cpp" line="1278"/>
         <source>There is unsaved data. Close anyway?</source>
         <translation>数据未保存。是否关闭？</translation>
     </message>
     <message>
-        <location filename="../pv/mainwindow.cpp" line="868"/>
-        <location filename="../pv/mainwindow.cpp" line="894"/>
+        <location filename="../pv/mainwindow.cpp" line="1362"/>
+        <location filename="../pv/mainwindow.cpp" line="1766"/>
+        <source>Capture failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1454"/>
+        <source>Keyboard &amp; Mouse Shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1460"/>
+        <source>Shortcut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1460"/>
+        <source>Action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1469"/>
+        <source>Space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1469"/>
+        <source>Start / Stop acquisition (or reload file)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1470"/>
+        <source>Ctrl+Shift+R</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1470"/>
+        <source>Reconnect to last used hardware device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1471"/>
+        <source>Ctrl+N</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1471"/>
+        <source>New capture session tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1472"/>
+        <source>Ctrl+Shift+O</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1472"/>
+        <source>Open PulseView2 workspace / session (.pv2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1473"/>
+        <source>Ctrl+Shift+S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1473"/>
+        <source>Save PulseView2 workspace (.pv2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1474"/>
+        <source>Ctrl+O</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1474"/>
+        <source>Open capture data (.sr)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1475"/>
+        <source>Ctrl+S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1475"/>
+        <source>Save capture data (.sr)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1476"/>
+        <source>Ctrl+R</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1476"/>
+        <source>Save selected capture data (.sr)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1477"/>
+        <source>Ctrl+F4 / Ctrl+W</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1477"/>
+        <source>Close current capture session tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1478"/>
+        <source>Ctrl+Q</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1478"/>
+        <source>Quit PulseView2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1479"/>
+        <source>Mouse Wheel / + / -</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1479"/>
+        <source>Zoom in / out on time axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1480"/>
+        <source>Shift + Wheel / Drag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1480"/>
+        <source>Pan horizontally along time axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1481"/>
+        <source>Ctrl + Wheel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1481"/>
+        <source>Scroll vertically through channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1482"/>
+        <source>F</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1482"/>
+        <source>Zoom to Fit entire capture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1483"/>
+        <source>C</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1483"/>
+        <source>Show / Hide measurement cursors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1484"/>
+        <source>D</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1484"/>
+        <source>Add protocol decoder</source>
+        <translation type="unfinished">添加协议解码器</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1485"/>
+        <source>M</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1485"/>
+        <source>Add math waveform channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1486"/>
+        <source>S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1486"/>
+        <source>Toggle sticky scrolling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1487"/>
+        <source>.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1487"/>
+        <source>Toggle sampling point markers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1488"/>
+        <source>G</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1488"/>
+        <source>Toggle analog minor grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1489"/>
+        <source>B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1489"/>
+        <source>Toggle colored signal backgrounds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1628"/>
+        <location filename="../pv/mainwindow.cpp" line="1654"/>
         <source>This session contains unsaved data. Close it anyway?</source>
         <translation>此会话数据未保存。是否关闭？</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1767"/>
+        <source>Capture incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1768"/>
+        <source>Failed to open device</source>
+        <translation type="unfinished">无法打开的设备</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1774"/>
+        <source>No channels enabled.</source>
+        <translation type="unfinished">未启用任何通道。</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1788"/>
+        <source>The device may have been disconnected or reset. Make sure %1 is plugged in and click Reconnect.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1790"/>
+        <source>the device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1791"/>
+        <source>Details: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1794"/>
+        <source>&amp;Reconnect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1850"/>
+        <source>Save Workspace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1850"/>
+        <source>Save Current Workspace Session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1857"/>
+        <source>Browse...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1858"/>
+        <source>File:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1863"/>
+        <source>Include capture data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1868"/>
+        <source>No captured waveform data is currently present.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1873"/>
+        <source>Saving %1 session(s) (%2 with capture data).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1885"/>
+        <location filename="../pv/mainwindow.cpp" line="1940"/>
+        <source>PulseView2 Workspace (*.pv2);;All Files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1913"/>
+        <source>Save Workspace Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1914"/>
+        <source>Failed to save workspace file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1919"/>
+        <source>Saved workspace to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1939"/>
+        <source>Open Workspace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1951"/>
+        <source>Open Workspace Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1952"/>
+        <source>Failed to open workspace file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2010"/>
+        <source>Opened workspace %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2025"/>
+        <source>&amp;Rename Capture Session...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2043"/>
+        <source>Rename Capture Session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2044"/>
+        <source>Session name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2066"/>
+        <source>No device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2074"/>
+        <source>Capturing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2077"/>
+        <source>Waiting for trigger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2085"/>
+        <source>Device busy in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2086"/>
+        <source>Device busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2089"/>
+        <source>Loaded capture file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="2110"/>
+        <source>Double-click or right-click tab to rename</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>pv::Session</name>
     <message>
-        <location filename="../pv/session.cpp" line="396"/>
+        <location filename="../pv/session.cpp" line="160"/>
+        <source>Failed to close device: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="475"/>
+        <source>Failed to restore trigger:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="490"/>
         <source>Can&apos;t restore generated signal of unknown type %1 (%2)</source>
         <translation>无法还原生成的未知类型的信号 %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../pv/session.cpp" line="559"/>
+        <location filename="../pv/session.cpp" line="536"/>
+        <source>Skipping unavailable view in session setup:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="558"/>
+        <source>Skipping invalid view reference in session setup.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="673"/>
         <source>Failed to select device</source>
         <translation>无法选择的设备</translation>
     </message>
     <message>
-        <location filename="../pv/session.cpp" line="616"/>
+        <location filename="../pv/session.cpp" line="738"/>
+        <location filename="../pv/session.cpp" line="741"/>
+        <location filename="../pv/session.cpp" line="744"/>
         <source>Failed to open device</source>
         <translation>无法打开的设备</translation>
     </message>
     <message>
-        <location filename="../pv/session.cpp" line="722"/>
+        <location filename="../pv/session.cpp" line="927"/>
+        <source>No previous hardware device to reconnect to.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="959"/>
+        <source>Cannot reconnect while the device is capturing in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="960"/>
+        <source>Cannot reconnect while the device is capturing in another session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="976"/>
+        <source>Could not find %1. Check that the device is plugged in and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="988"/>
+        <location filename="../pv/session.cpp" line="994"/>
+        <source>Found %1, but failed to open it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1128"/>
         <source>Error</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/session.cpp" line="723"/>
+        <location filename="../pv/session.cpp" line="1129"/>
         <source>Unexpected input format: %1</source>
         <translation>不支持的输入格式： %1</translation>
     </message>
     <message>
-        <location filename="../pv/session.cpp" line="758"/>
+        <location filename="../pv/session.cpp" line="1164"/>
         <source>Failed to load %1</source>
         <translation>无法加载 %1</translation>
     </message>
     <message>
-        <location filename="../pv/session.cpp" line="797"/>
+        <location filename="../pv/session.cpp" line="1215"/>
         <source>No active device set, can&apos;t start acquisition.</source>
         <translation>未设置活动设备，无法采集。</translation>
     </message>
     <message>
-        <location filename="../pv/session.cpp" line="810"/>
+        <location filename="../pv/session.cpp" line="1223"/>
+        <source>Device disconnected. Reconnect USB, then use Connect to Device, Scan, and select the analyzer again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1232"/>
         <source>No channels enabled.</source>
         <translation>未启用任何通道。</translation>
     </message>
     <message>
-        <location filename="../pv/session.cpp" line="1311"/>
+        <location filename="../pv/session.cpp" line="1240"/>
+        <source>No digital device is available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1245"/>
+        <location filename="../pv/session.cpp" line="1262"/>
+        <source>Repeated captures require a finite digital acquisition.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1275"/>
+        <source>Device is currently capturing in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1276"/>
+        <source>Device is currently busy in another session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1918"/>
+        <source>The acquisition ended without an end marker; the capture series was stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1932"/>
+        <source>The acquisition ended without sample data; the capture series was stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1969"/>
         <source>Out of memory, acquisition stopped.</source>
         <translation>内存不足，采集停止。</translation>
     </message>
     <message>
-        <location filename="../pv/session.cpp" line="1518"/>
+        <location filename="../pv/session.cpp" line="1972"/>
+        <source>Capture incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="1973"/>
+        <source>
+The received samples can be saved as a partial capture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="2104"/>
+        <source>Continuous source ended without an end marker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="2111"/>
+        <source>Continuous input ended before the requested windows were captured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="2124"/>
+        <source>Capture settings could not be restored: %1
+Use Connect to Device, Scan, and select the device again before another capture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="2425"/>
         <source>Can&apos;t handle more than 64 logic channels.</source>
         <translation>无法处理超过64个逻辑通道。</translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="2612"/>
+        <source>Out of memory while receiving sample data.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/session.cpp" line="2615"/>
+        <source>Unexpected sample processing failure.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>pv::StoreSession</name>
     <message>
-        <location filename="../pv/storesession.cpp" line="114"/>
+        <location filename="../pv/storesession.cpp" line="110"/>
+        <source>Stop the capture before saving.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/storesession.cpp" line="116"/>
+        <source>A collection requires digital segments, not a selected range.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/storesession.cpp" line="121"/>
+        <source>Capture collections currently support digital inputs only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/storesession.cpp" line="159"/>
         <source>Can&apos;t save logic channel without data.</source>
         <translation>无法保存，逻辑通道内没有数据。</translation>
     </message>
     <message>
-        <location filename="../pv/storesession.cpp" line="130"/>
+        <location filename="../pv/storesession.cpp" line="176"/>
         <source>Can&apos;t save analog channel without data.</source>
         <translation>无法保存，模拟通道内没有数据。</translation>
     </message>
     <message>
-        <location filename="../pv/storesession.cpp" line="142"/>
+        <location filename="../pv/storesession.cpp" line="188"/>
         <source>No channels enabled.</source>
         <translation>未启用任何通道。</translation>
     </message>
     <message>
-        <location filename="../pv/storesession.cpp" line="167"/>
+        <location filename="../pv/storesession.cpp" line="204"/>
         <source>Can&apos;t save range without sample data.</source>
         <translation>无法保存，光标范围内没有数据。</translation>
     </message>
     <message>
-        <location filename="../pv/storesession.cpp" line="192"/>
-        <location filename="../pv/storesession.cpp" line="299"/>
-        <location filename="../pv/storesession.cpp" line="314"/>
+        <location filename="../pv/storesession.cpp" line="320"/>
+        <source>Error while saving collection: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/storesession.cpp" line="127"/>
+        <location filename="../pv/storesession.cpp" line="252"/>
+        <location filename="../pv/storesession.cpp" line="406"/>
+        <location filename="../pv/storesession.cpp" line="421"/>
+        <location filename="../pv/storesession.cpp" line="430"/>
         <source>Error while saving: </source>
         <translation>保存时出错： </translation>
     </message>
@@ -223,12 +1373,12 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::binding::Device</name>
     <message>
-        <location filename="../pv/binding/device.cpp" line="82"/>
+        <location filename="../pv/binding/device.cpp" line="93"/>
         <source>Note for device developers: Ignoring device configuration capability &apos;%1&apos; as it is missing GET and/or SET</source>
         <translation>设备开发人员注意：缺少 GET/SET，忽略该设备配置功能 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../pv/binding/device.cpp" line="107"/>
+        <location filename="../pv/binding/device.cpp" line="148"/>
         <source>No Limit</source>
         <translation>没有限制</translation>
     </message>
@@ -236,32 +1386,32 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::data::DecodeSignal</name>
     <message>
-        <location filename="../pv/data/decodesignal.cpp" line="223"/>
+        <location filename="../pv/data/decodesignal.cpp" line="224"/>
         <source>No decoders</source>
         <translation>没有解码器</translation>
     </message>
     <message>
-        <location filename="../pv/data/decodesignal.cpp" line="230"/>
+        <location filename="../pv/data/decodesignal.cpp" line="231"/>
         <source>There are no channels assigned to this decoder</source>
         <translation>解码器没有选择通道</translation>
     </message>
     <message>
-        <location filename="../pv/data/decodesignal.cpp" line="244"/>
+        <location filename="../pv/data/decodesignal.cpp" line="245"/>
         <source>One or more required channels have not been specified</source>
         <translation>解码器缺少一个或多个通道</translation>
     </message>
     <message>
-        <location filename="../pv/data/decodesignal.cpp" line="260"/>
+        <location filename="../pv/data/decodesignal.cpp" line="261"/>
         <source>No input data</source>
         <translation>无数据输入</translation>
     </message>
     <message>
-        <location filename="../pv/data/decodesignal.cpp" line="1325"/>
+        <location filename="../pv/data/decodesignal.cpp" line="1376"/>
         <source>Decoder reported an error</source>
         <translation>解码器解码错误</translation>
     </message>
     <message>
-        <location filename="../pv/data/decodesignal.cpp" line="1484"/>
+        <location filename="../pv/data/decodesignal.cpp" line="1560"/>
         <source>Failed to create decoder instance</source>
         <translation>无法创建的解码器实例</translation>
     </message>
@@ -269,29 +1419,29 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::data::MathSignal</name>
     <message>
-        <location filename="../pv/data/mathsignal.cpp" line="107"/>
+        <location filename="../pv/data/mathsignal.cpp" line="116"/>
         <source>Math%1</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/data/mathsignal.cpp" line="306"/>
+        <location filename="../pv/data/mathsignal.cpp" line="314"/>
         <source>No expression defined, nothing to do</source>
         <translation>未定义表达式，不执行任何操作</translation>
     </message>
     <message>
-        <location filename="../pv/data/mathsignal.cpp" line="345"/>
+        <location filename="../pv/data/mathsignal.cpp" line="358"/>
         <source>%1 at line %2, column %3: %4</source>
         <translation>%1 行 %2, 列 %3: %4</translation>
     </message>
     <message>
-        <location filename="../pv/data/mathsignal.cpp" line="364"/>
-        <location filename="../pv/data/mathsignal.cpp" line="536"/>
+        <location filename="../pv/data/mathsignal.cpp" line="377"/>
+        <location filename="../pv/data/mathsignal.cpp" line="617"/>
         <source>&quot;%1&quot; isn&apos;t a valid analog signal</source>
         <translation>&quot;%1&quot; 不是有效的模拟信号</translation>
     </message>
     <message>
-        <location filename="../pv/data/mathsignal.cpp" line="374"/>
-        <location filename="../pv/data/mathsignal.cpp" line="611"/>
+        <location filename="../pv/data/mathsignal.cpp" line="387"/>
+        <location filename="../pv/data/mathsignal.cpp" line="701"/>
         <source>No data will be generated as %1 must be enabled</source>
         <translation>不会生成数据，因为必须启用 %1</translation>
     </message>
@@ -299,52 +1449,52 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::data::SignalBase</name>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="525"/>
+        <location filename="../pv/data/signalbase.cpp" line="529"/>
         <source>Signal average</source>
         <translation>平均信号电平</translation>
     </message>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="526"/>
+        <location filename="../pv/data/signalbase.cpp" line="530"/>
         <source>0.9V (for 1.8V CMOS)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="527"/>
+        <location filename="../pv/data/signalbase.cpp" line="531"/>
         <source>1.8V (for 3.3V CMOS)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="528"/>
+        <location filename="../pv/data/signalbase.cpp" line="532"/>
         <source>2.5V (for 5.0V CMOS)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="529"/>
+        <location filename="../pv/data/signalbase.cpp" line="533"/>
         <source>1.5V (for TTL)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="534"/>
+        <location filename="../pv/data/signalbase.cpp" line="538"/>
         <source>Signal average +/- 15%</source>
         <translation>平均信号电平 +/- 15%</translation>
     </message>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="535"/>
+        <location filename="../pv/data/signalbase.cpp" line="539"/>
         <source>0.3V/1.2V (for 1.8V CMOS)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="536"/>
+        <location filename="../pv/data/signalbase.cpp" line="540"/>
         <source>0.7V/2.5V (for 3.3V CMOS)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="537"/>
+        <location filename="../pv/data/signalbase.cpp" line="541"/>
         <source>1.3V/3.7V (for 5.0V CMOS)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/data/signalbase.cpp" line="538"/>
+        <location filename="../pv/data/signalbase.cpp" line="542"/>
         <source>0.8V/2.0V (for TTL)</source>
         <translation></translation>
     </message>
@@ -352,391 +1502,511 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::dialogs::Connect</name>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="58"/>
+        <location filename="../pv/dialogs/connect.cpp" line="62"/>
+        <source>&amp;Reconnect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/connect.cpp" line="68"/>
         <source>&amp;Scan for devices using driver above</source>
         <translation>使用上述驱动程序扫描设备</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="63"/>
+        <location filename="../pv/dialogs/connect.cpp" line="73"/>
         <source>Connect to Device</source>
         <translation>连接到设备</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="75"/>
+        <location filename="../pv/dialogs/connect.cpp" line="90"/>
+        <source>Recent devices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/connect.cpp" line="105"/>
         <source>Step 1: Choose the driver</source>
         <translation>步骤1：选择驱动程序</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="79"/>
+        <location filename="../pv/dialogs/connect.cpp" line="109"/>
         <source>&amp;USB</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="80"/>
+        <location filename="../pv/dialogs/connect.cpp" line="110"/>
         <source>Serial &amp;Port</source>
         <translation>串行和端口</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="81"/>
+        <location filename="../pv/dialogs/connect.cpp" line="111"/>
         <source>&amp;TCP/IP</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="116"/>
+        <location filename="../pv/dialogs/connect.cpp" line="146"/>
         <source>Protocol:</source>
         <translation>协议：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="134"/>
+        <location filename="../pv/dialogs/connect.cpp" line="164"/>
         <source>Step 2: Choose the interface</source>
         <translation>步骤2：选择接口</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="140"/>
+        <location filename="../pv/dialogs/connect.cpp" line="170"/>
         <source>Step 3: Scan for devices</source>
         <translation>步骤3：扫描设备</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/connect.cpp" line="146"/>
+        <location filename="../pv/dialogs/connect.cpp" line="176"/>
         <source>Step 4: Select the device</source>
         <translation>步骤4：选择设备</translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/connect.cpp" line="244"/>
+        <source>Generic 24MHz 8CH Logic Analyzer / FX2 (fx2lafw)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/connect.cpp" line="352"/>
+        <source>Device Not Found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/connect.cpp" line="353"/>
+        <source>Could not find %1.
+
+Make sure the device is plugged in and try again.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>pv::dialogs::Settings</name>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="134"/>
-        <location filename="../pv/dialogs/settings.cpp" line="213"/>
+        <location filename="../pv/dialogs/settings.cpp" line="141"/>
+        <location filename="../pv/dialogs/settings.cpp" line="221"/>
         <source>General</source>
         <translation>常规</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="143"/>
+        <location filename="../pv/dialogs/settings.cpp" line="150"/>
         <source>Views</source>
         <translation>显示</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="153"/>
-        <location filename="../pv/dialogs/settings.cpp" line="411"/>
+        <location filename="../pv/dialogs/settings.cpp" line="160"/>
+        <location filename="../pv/dialogs/settings.cpp" line="397"/>
         <source>Decoders</source>
         <translation>解码器</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="163"/>
+        <location filename="../pv/dialogs/settings.cpp" line="171"/>
         <source>About</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="172"/>
+        <location filename="../pv/dialogs/settings.cpp" line="180"/>
         <source>Logging</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="241"/>
+        <location filename="../pv/dialogs/settings.cpp" line="244"/>
         <source>User interface language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="252"/>
-        <source>User interface theme</source>
-        <translation>主题</translation>
-    </message>
-    <message>
-        <location filename="../pv/dialogs/settings.cpp" line="254"/>
-        <source>(You may need to restart PulseView for all UI elements to update)</source>
-        <translation>（您可能需要重新启动PulseView才能更新所有UI元素）</translation>
-    </message>
-    <message>
-        <location filename="../pv/dialogs/settings.cpp" line="260"/>
-        <source>System Default</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../pv/dialogs/settings.cpp" line="273"/>
+        <location filename="../pv/dialogs/settings.cpp" line="263"/>
         <source>Qt widget style</source>
         <translation>QT 软件界面风格</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="275"/>
-        <source>(Dark themes look best with the Fusion style)</source>
-        <translation>（深色主题与Fusion风格搭配效果最佳）</translation>
+        <location filename="../pv/dialogs/settings.cpp" line="91"/>
+        <source>Preferences</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="282"/>
-        <source>Save session &amp;setup along with .sr file</source>
-        <translation>将会话设置与 .sr文件一起保存</translation>
+        <location filename="../pv/dialogs/settings.cpp" line="248"/>
+        <source>Default (Fusion)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="286"/>
+        <location filename="../pv/dialogs/settings.cpp" line="268"/>
         <source>Start acquisition for all open sessions when clicking &apos;Run&apos;</source>
         <translation>单击“开始”时启动所有打开会话的采集</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="301"/>
+        <location filename="../pv/dialogs/settings.cpp" line="283"/>
         <source>Trace View</source>
         <translation>采集视图</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="309"/>
+        <location filename="../pv/dialogs/settings.cpp" line="291"/>
         <source>Use colored trace &amp;background</source>
         <translation>使用彩色通道背景</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="313"/>
+        <location filename="../pv/dialogs/settings.cpp" line="295"/>
         <source>Constantly perform &amp;zoom-to-fit during acquisition</source>
         <translation>采集数据过程中不断调整和缩放以适应窗口 ( &amp;Z )</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="317"/>
+        <location filename="../pv/dialogs/settings.cpp" line="299"/>
         <source>Perform a zoom-to-&amp;fit when acquisition stops</source>
         <translation>采集停止时执行调整和缩放以适应窗口 ( &amp;A )</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="321"/>
+        <location filename="../pv/dialogs/settings.cpp" line="303"/>
         <source>Show time zero at the &amp;trigger</source>
         <translation>在触发器处显示时间零点 ( &amp;T )</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="325"/>
+        <location filename="../pv/dialogs/settings.cpp" line="307"/>
         <source>Always keep &amp;newest samples at the right edge during capture</source>
         <translation>采集过程中始终跟踪右侧最新数据 ( &amp;Q )</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="329"/>
+        <location filename="../pv/dialogs/settings.cpp" line="311"/>
         <source>Allow &amp;vertical dragging in the view area</source>
         <translation>允许在视图区域中垂直拖动</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="333"/>
+        <location filename="../pv/dialogs/settings.cpp" line="315"/>
         <source>Show data &amp;sampling points</source>
         <translation>显示数据采样点</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="337"/>
+        <location filename="../pv/dialogs/settings.cpp" line="319"/>
         <source>Fill &amp;high areas of logic signals</source>
         <translation>填充逻辑信号高电平的区域 ( &amp;H )</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="344"/>
+        <location filename="../pv/dialogs/settings.cpp" line="326"/>
         <source>Color to fill high areas of logic signals with</source>
         <translation>填充逻辑信号高电平区域的颜色</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="348"/>
+        <location filename="../pv/dialogs/settings.cpp" line="330"/>
         <source>Show analog minor grid in addition to div grid</source>
         <translation>模拟通道除了div网格之外，还显示更多垂直细分网格</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="352"/>
+        <location filename="../pv/dialogs/settings.cpp" line="334"/>
         <source>Highlight mouse cursor using a vertical marker line</source>
         <translation>用竖线突出显示鼠标光标位置</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="356"/>
-        <location filename="../pv/dialogs/settings.cpp" line="382"/>
-        <location filename="../pv/dialogs/settings.cpp" line="391"/>
+        <location filename="../pv/dialogs/settings.cpp" line="338"/>
+        <source>Keep active item on ruler selected when editing popup is closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/settings.cpp" line="342"/>
+        <location filename="../pv/dialogs/settings.cpp" line="368"/>
+        <location filename="../pv/dialogs/settings.cpp" line="377"/>
         <source> pixels</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="361"/>
+        <location filename="../pv/dialogs/settings.cpp" line="347"/>
         <source>Maximum distance from edges before markers snap to them</source>
         <translation>光标吸附到边沿前的最大距离</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="368"/>
+        <location filename="../pv/dialogs/settings.cpp" line="354"/>
         <source>Color to fill cursor area with</source>
         <translation>填充光标范围内的颜色</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="371"/>
+        <location filename="../pv/dialogs/settings.cpp" line="357"/>
         <source>None</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="372"/>
+        <location filename="../pv/dialogs/settings.cpp" line="358"/>
         <source>Background</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="373"/>
+        <location filename="../pv/dialogs/settings.cpp" line="359"/>
         <source>Dots</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="378"/>
+        <location filename="../pv/dialogs/settings.cpp" line="364"/>
         <source>Conversion threshold display mode (analog traces only)</source>
         <translation>转换阈值显示模式（仅限模拟通道）</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="387"/>
+        <location filename="../pv/dialogs/settings.cpp" line="373"/>
         <source>Default analog trace div height</source>
         <translation>模拟通道垂直高度</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="396"/>
+        <location filename="../pv/dialogs/settings.cpp" line="382"/>
         <source>Default logic trace height</source>
         <translation>逻辑通道垂直高度</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="419"/>
+        <location filename="../pv/dialogs/settings.cpp" line="405"/>
         <source>Allow configuration of &amp;initial signal state</source>
         <translation>允许配置初始信号状态</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="423"/>
+        <location filename="../pv/dialogs/settings.cpp" line="409"/>
         <source>Always show all &amp;rows, even if no annotation is visible</source>
         <translation>始终显示所有解码，即使未解码</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="431"/>
+        <location filename="../pv/dialogs/settings.cpp" line="417"/>
         <source>Annotation export format</source>
         <translation>解码数据导出格式</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="432"/>
+        <location filename="../pv/dialogs/settings.cpp" line="418"/>
         <source>%s = sample range; %d: decoder name; %r: row name; %c: class name</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="435"/>
+        <location filename="../pv/dialogs/settings.cpp" line="421"/>
         <source>%1: longest annotation text; %a: all annotation texts; %q: use quotation marks</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="455"/>
+        <location filename="../pv/dialogs/settings.cpp" line="441"/>
         <source>%1&lt;br /&gt;&lt;a href=&quot;http://%2&quot;&gt;%2&lt;/a&gt;</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="456"/>
+        <location filename="../pv/dialogs/settings.cpp" line="442"/>
         <source>GNU GPL, version 3 or later</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="467"/>
+        <location filename="../pv/dialogs/settings.cpp" line="453"/>
         <source>Versions, libraries and features:</source>
         <translation>版本、库和功能：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="474"/>
+        <location filename="../pv/dialogs/settings.cpp" line="460"/>
         <source>Firmware search paths:</source>
         <translation>固件搜索路径：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="481"/>
+        <location filename="../pv/dialogs/settings.cpp" line="467"/>
         <source>Protocol decoder search paths:</source>
         <translation>协议解码器搜索路径：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="484"/>
+        <location filename="../pv/dialogs/settings.cpp" line="470"/>
         <source>&lt;tr&gt;&lt;td colspan=&quot;2&quot;&gt;(Note: Set environment variable SIGROKDECODE_DIR to add a custom directory)&lt;/td&gt;&lt;/tr&gt;</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="489"/>
+        <location filename="../pv/dialogs/settings.cpp" line="475"/>
         <source>Supported hardware drivers:</source>
         <translation>支持的硬件驱动程序：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="496"/>
+        <location filename="../pv/dialogs/settings.cpp" line="482"/>
         <source>Supported input formats:</source>
         <translation>支持的输入格式：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="503"/>
+        <location filename="../pv/dialogs/settings.cpp" line="489"/>
         <source>Supported output formats:</source>
         <translation>支持的输出格式：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="511"/>
+        <location filename="../pv/dialogs/settings.cpp" line="497"/>
         <source>Supported protocol decoders:</source>
         <translation>支持的协议解码器：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="519"/>
+        <location filename="../pv/dialogs/settings.cpp" line="505"/>
         <source>Available Translations:</source>
         <translation>可用翻译：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="567"/>
+        <location filename="../pv/dialogs/settings.cpp" line="553"/>
         <source>Log level:</source>
         <translation>日志级别：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="572"/>
+        <location filename="../pv/dialogs/settings.cpp" line="558"/>
         <source> lines</source>
         <translation> 行</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="581"/>
+        <location filename="../pv/dialogs/settings.cpp" line="567"/>
         <source>Length of background buffer:</source>
         <translation>日志缓存长度：</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="587"/>
+        <location filename="../pv/dialogs/settings.cpp" line="573"/>
         <source>&amp;Save to File</source>
         <translation>保存到文件</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="594"/>
+        <location filename="../pv/dialogs/settings.cpp" line="580"/>
         <source>&amp;Pop out</source>
         <translation>独立弹出日志窗口</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="663"/>
-        <source>You selected a dark theme.
-Should I set the user-adjustable colors to better suit your choice?
-
-Please keep in mind that PulseView may need a restart to display correctly.</source>
-        <translation>您选择了一个深色主题。
-是否相应地调整特定的颜色，以更好地协调？
-PulseView可能需要重新启动才能正确显示。</translation>
-    </message>
-    <message>
-        <location filename="../pv/dialogs/settings.cpp" line="669"/>
-        <source>You selected a bright theme.
-Should I set the user-adjustable colors to better suit your choice?
-
-Please keep in mind that PulseView may need a restart to display correctly.</source>
-        <translation>您选择了一个明亮主题。
-是否相应地调整特定的颜色，以更好地协调？
-PulseView可能需要重新启动才能正确显示。</translation>
-    </message>
-    <message>
-        <location filename="../pv/dialogs/settings.cpp" line="834"/>
+        <location filename="../pv/dialogs/settings.cpp" line="801"/>
         <source>Save Log</source>
         <translation>保存日志</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="834"/>
+        <location filename="../pv/dialogs/settings.cpp" line="801"/>
         <source>Log Files (*.txt *.log);;All Files (*)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="846"/>
+        <location filename="../pv/dialogs/settings.cpp" line="813"/>
         <source>Success</source>
         <translation>成功</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="846"/>
+        <location filename="../pv/dialogs/settings.cpp" line="813"/>
         <source>Log saved to %1.</source>
         <translation>日志已保存到 %1。</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="856"/>
+        <location filename="../pv/dialogs/settings.cpp" line="823"/>
         <source>Error</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="856"/>
+        <location filename="../pv/dialogs/settings.cpp" line="823"/>
         <source>File %1 could not be written to.</source>
         <translation>文件 %1 无法保存。</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/settings.cpp" line="870"/>
+        <location filename="../pv/dialogs/settings.cpp" line="837"/>
         <source>%1 Log</source>
         <translation></translation>
+    </message>
+</context>
+<context>
+    <name>pv::dialogs::SoftwareTriggerEditor</name>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="458"/>
+        <source>Use software conditions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="464"/>
+        <source>Software trigger — Stream windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="471"/>
+        <source> (disabled)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="476"/>
+        <source>All conditions (AND)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="476"/>
+        <source>Any condition (OR)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="481"/>
+        <source>Channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="481"/>
+        <source>Condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="481"/>
+        <source>Comparison</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="481"/>
+        <source>Width (ns)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="481"/>
+        <source>Upper width (ns)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="488"/>
+        <source>Used with Stream windows and a continuous digital source. Pulse width is measured between sampled edges; the trigger marks the closing edge. The first partial pulse is ignored. &lt; and &gt; are strict; Between includes both bounds. When disabled, Stream windows use the standard trigger sequence.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="495"/>
+        <source>Add condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="496"/>
+        <source>Remove selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="537"/>
+        <source>D%1 (unavailable)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="540"/>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="540"/>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="540"/>
+        <source>Rising edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="540"/>
+        <source>Falling edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="540"/>
+        <source>Either edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="541"/>
+        <source>HIGH pulse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="541"/>
+        <source>LOW pulse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="544"/>
+        <source>&lt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="544"/>
+        <source>&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="544"/>
+        <source>Between</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -752,9 +2022,220 @@ PulseView可能需要重新启动才能正确显示。</translation>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../pv/dialogs/storeprogress.cpp" line="89"/>
+        <location filename="../pv/dialogs/storeprogress.cpp" line="93"/>
         <source>Failed to save session.</source>
         <translation>未能保存会话。</translation>
+    </message>
+</context>
+<context>
+    <name>pv::dialogs::TriggerEditor</name>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="30"/>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="31"/>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="32"/>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="112"/>
+        <source>Rising edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="33"/>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="112"/>
+        <source>Falling edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="34"/>
+        <source>Either edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="35"/>
+        <source>Above threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="36"/>
+        <source>Below threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="37"/>
+        <source>Unsupported (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="46"/>
+        <source>Enable trigger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="51"/>
+        <source>Trigger sequence</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="90"/>
+        <source>Parallel sequence</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="90"/>
+        <source>Serial word</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="106"/>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="301"/>
+        <source> (disabled)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="116"/>
+        <source>Unsigned decimal or hexadecimal (0x). The value must fit the selected width.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="117"/>
+        <source>Clock channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="118"/>
+        <source>Data channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="119"/>
+        <source>Sample on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="120"/>
+        <source>Word width (bits)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="121"/>
+        <source>Word value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="122"/>
+        <source>Match the most recent sampled bits, MSB first. This compares a clocked word; it does not decode a protocol or use chip select. Buffer mode is required.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="126"/>
+        <source>Channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="126"/>
+        <source>Condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="126"/>
+        <source>Threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="135"/>
+        <source>Name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="138"/>
+        <source>Match all conditions in each stage, then advance to the next stage. The connected device may limit the number of stages and conditions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="144"/>
+        <source>Stages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="151"/>
+        <source>Add stage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="152"/>
+        <source>Duplicate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="153"/>
+        <source>Remove stage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="154"/>
+        <source>Move up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="155"/>
+        <source>Move down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="167"/>
+        <source>Conditions in selected stage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="170"/>
+        <source>Add condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="171"/>
+        <source>Remove condition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="180"/>
+        <source>Continuous</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="182"/>
+        <source>Count</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="183"/>
+        <source>For edges, Count selects the occurrence. For levels, Count is nominal time in ns. Continuous requires uninterrupted matching time; otherwise matching time accumulates. The timing of mixed edge/level conditions is experimental.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="269"/>
+        <source>Stage %1 (%2 conditions)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="304"/>
+        <source>Unavailable channel %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="311"/>
+        <source>Not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/dialogs/triggereditor.cpp" line="312"/>
+        <source>Analog threshold; use a decimal point. Leave blank when no threshold is required.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -762,8 +2243,8 @@ PulseView可能需要重新启动才能正确显示。</translation>
     <message>
         <location filename="../pv/popups/channels.cpp" line="62"/>
         <location filename="../pv/popups/channels.cpp" line="63"/>
-        <location filename="../pv/popups/channels.cpp" line="278"/>
-        <location filename="../pv/popups/channels.cpp" line="305"/>
+        <location filename="../pv/popups/channels.cpp" line="276"/>
+        <location filename="../pv/popups/channels.cpp" line="303"/>
         <source>All</source>
         <translation>全部</translation>
     </message>
@@ -810,8 +2291,8 @@ PulseView可能需要重新启动才能正确显示。</translation>
         <translation>启用： </translation>
     </message>
     <message>
-        <location filename="../pv/popups/channels.cpp" line="286"/>
-        <location filename="../pv/popups/channels.cpp" line="306"/>
+        <location filename="../pv/popups/channels.cpp" line="284"/>
+        <location filename="../pv/popups/channels.cpp" line="304"/>
         <source>None</source>
         <translation>全关</translation>
     </message>
@@ -819,17 +2300,22 @@ PulseView可能需要重新启动才能正确显示。</translation>
 <context>
     <name>pv::prop::Bool</name>
     <message>
-        <location filename="../pv/prop/bool.cpp" line="51"/>
-        <location filename="../pv/prop/bool.cpp" line="82"/>
+        <location filename="../pv/prop/bool.cpp" line="56"/>
+        <location filename="../pv/prop/bool.cpp" line="96"/>
         <source>Querying config key %1 resulted in %2</source>
         <translation>查询配置 &apos;%1&apos;: %2</translation>
+    </message>
+    <message>
+        <location filename="../pv/prop/bool.cpp" line="93"/>
+        <source>Output state is unknown. Select enabled or disabled to send an explicit command. Frequency and duty are requested settings until applied.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>pv::prop::Double</name>
     <message>
-        <location filename="../pv/prop/double.cpp" line="65"/>
-        <location filename="../pv/prop/double.cpp" line="96"/>
+        <location filename="../pv/prop/double.cpp" line="67"/>
+        <location filename="../pv/prop/double.cpp" line="98"/>
         <source>Querying config key %1 resulted in %2</source>
         <translation>查询配置 &apos;%1&apos;: %2</translation>
     </message>
@@ -837,8 +2323,8 @@ PulseView可能需要重新启动才能正确显示。</translation>
 <context>
     <name>pv::prop::Enum</name>
     <message>
-        <location filename="../pv/prop/enum.cpp" line="113"/>
-        <location filename="../pv/prop/enum.cpp" line="176"/>
+        <location filename="../pv/prop/enum.cpp" line="115"/>
+        <location filename="../pv/prop/enum.cpp" line="178"/>
         <source>Querying config key %1 resulted in %2</source>
         <translation>查询配置 &apos;%1&apos;: %2</translation>
     </message>
@@ -846,10 +2332,15 @@ PulseView可能需要重新启动才能正确显示。</translation>
 <context>
     <name>pv::prop::Int</name>
     <message>
-        <location filename="../pv/prop/int.cpp" line="63"/>
-        <location filename="../pv/prop/int.cpp" line="127"/>
+        <location filename="../pv/prop/int.cpp" line="66"/>
+        <location filename="../pv/prop/int.cpp" line="138"/>
         <source>Querying config key %1 resulted in %2</source>
         <translation>查询配置 &apos;%1&apos;: %2</translation>
+    </message>
+    <message>
+        <location filename="../pv/prop/int.cpp" line="140"/>
+        <source>Unavailable</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -915,176 +2406,437 @@ PulseView可能需要重新启动才能正确显示。</translation>
 <context>
     <name>pv::toolbars::MainBar</name>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="124"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="977"/>
+        <source>Export Active Tab Only</source>
+        <translation>仅导出当前标签页</translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="978"/>
+        <source>This will only export the active capture tab. PulseView2 additions such as annotations will not be saved.</source>
+        <translation>仅会导出当前活动的捕获标签页。注释等 PulseView2 附加内容不会被保存。</translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="171"/>
         <source>New &amp;View</source>
         <translation>新建视图</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="130"/>
-        <source>&amp;Open...</source>
-        <translation>打开... ( &amp;O )</translation>
-    </message>
-    <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="141"/>
-        <source>Restore Session Setu&amp;p...</source>
-        <translation>从文件打开会话设置...</translation>
-    </message>
-    <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="145"/>
-        <source>&amp;Save...</source>
-        <translation>保存... ( &amp;S )</translation>
-    </message>
-    <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="156"/>
-        <source>Save &amp;As...</source>
-        <translation>另存为... ( &amp;A )</translation>
-    </message>
-    <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="162"/>
-        <source>Save Selected &amp;Range As...</source>
-        <translation>将所选范围另存为... ( &amp;R )</translation>
-    </message>
-    <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="173"/>
-        <source>Save Session Setu&amp;p...</source>
-        <translation>保存会话设置...</translation>
-    </message>
-    <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="179"/>
-        <source>&amp;Export</source>
-        <translation>导出</translation>
-    </message>
-    <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="185"/>
-        <source>&amp;Import</source>
-        <translation>导入</translation>
-    </message>
-    <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="189"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="208"/>
         <source>&amp;Connect to Device...</source>
         <translation>连接到设备...</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="251"/>
-        <source>Add protocol decoder</source>
-        <translation>添加协议解码器</translation>
+        <location filename="../pv/toolbars/mainbar.cpp" line="106"/>
+        <source>View &amp; File Toolbar</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="261"/>
-        <source>Add math signal</source>
-        <translation>添加 math 信号</translation>
+        <location filename="../pv/toolbars/mainbar.cpp" line="139"/>
+        <source>Capture Toolbar</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="277"/>
-        <source>Configure Device</source>
-        <translation>设备配置</translation>
+        <location filename="../pv/toolbars/mainbar.cpp" line="154"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="447"/>
+        <source> Run</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="281"/>
-        <source>Configure Channels</source>
-        <translation>通道配置</translation>
+        <location filename="../pv/toolbars/mainbar.cpp" line="156"/>
+        <source>Start/Stop Acquisition (Space)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="395"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="157"/>
+        <source>Start or stop data capture for this session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="174"/>
+        <source>Open an additional Trace, Binary, or Tabular view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="175"/>
+        <source>Add another synchronized view of this session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="179"/>
+        <source>&amp;Open Capture Data...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="182"/>
+        <source>Open Capture Data (.sr) (Ctrl+O)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="183"/>
+        <source>Open a saved sigrok capture data file (.sr)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="189"/>
+        <source>&amp;Save Capture Data...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="192"/>
+        <source>Save Capture Data (.sr) (Ctrl+S)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="193"/>
+        <source>Save the current capture data as a .sr file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="199"/>
+        <source>Save Selected Capture &amp;Data...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="202"/>
+        <source>Save only the capture data between measurement cursors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="209"/>
+        <source>Scan for and connect to a hardware logic analyzer or oscilloscope</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="213"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="400"/>
+        <source>&amp;Reconnect Last Device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="215"/>
+        <source>Rescan and reconnect to the last used hardware device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="257"/>
+        <source>Add Protocol Decoder (D)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="258"/>
+        <source>Open the protocol decoder selector panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="268"/>
+        <source>Add Math Channel (M)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="269"/>
+        <source>Create a computed math waveform channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="285"/>
+        <source>Configure Device Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="286"/>
+        <source>Open device-specific hardware configuration</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="290"/>
+        <source>Enable/Disable Channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="291"/>
+        <source>Choose which digital and analog channels are active</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="294"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1245"/>
+        <source>Trigger...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="295"/>
+        <source>Edit trigger stages and channel conditions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="296"/>
+        <source>Configure hardware trigger stages and conditions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="302"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="350"/>
+        <source>Software trigger...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="316"/>
+        <source>Cannot configure software trigger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="322"/>
+        <source>Captures: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="324"/>
+        <source>Finite digital captures per Run. Each capture rearms the same trigger. All segments are retained; events during rearming can be missed. Exact time between segments is unknown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="332"/>
+        <source>Window %1 of %2 from continuous input. Real pre-trigger history; no device restart between windows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="333"/>
+        <source>Capture %1 of %2. Rearming has blind gaps; inter-capture timing is unknown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="336"/>
+        <source>Stream windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="337"/>
+        <source>Extract triggered windows from one untriggered continuous digital stream. Select Stream and a finite window depth first. Incoming USB traffic continues; events within the active window are kept in that window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="340"/>
+        <source>Pre: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="342"/>
+        <source>Real samples before the software trigger. Initial triggers are ignored until this history is available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="350"/>
+        <source>Software trigger (on)...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="401"/>
+        <source>&amp;Reconnect %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="444"/>
+        <source> Busy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="447"/>
+        <source> Reload</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="451"/>
+        <source> Waiting...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="454"/>
+        <source> Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="461"/>
+        <source>No device connected. Select or connect a device first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="463"/>
+        <source>Device disconnected. Reconnect USB, then use Connect to Device, Scan, and select the analyzer again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="465"/>
+        <source>Device is currently capturing in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="466"/>
+        <source>Device is currently busy in another session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="467"/>
+        <source>Stopping acquisition...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="468"/>
+        <source>Waiting for trigger — click to cancel (Space)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="469"/>
+        <source>Stop Acquisition (Space)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="470"/>
+        <source>Reload Capture File (Space)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="470"/>
+        <source>Start Acquisition (Space)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="544"/>
+        <source>Reconnect Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="547"/>
+        <source>Could not reconnect to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="548"/>
+        <source>Check that the device is plugged in, then click Retry.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="549"/>
+        <source>&amp;Retry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="631"/>
         <source>Failed to get sample rate list:</source>
         <translation>无法获取采样率列表：</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="458"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="697"/>
         <source>Failed to get sample rate:</source>
         <translation>无法获取采样率：</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="499"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="719"/>
+        <source>Failed to query continuous sampling:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="763"/>
         <source>Failed to get sample limit list:</source>
         <translation>无法获取采样限制列表：</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="589"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="884"/>
         <source>Failed to configure samplerate:</source>
         <translation>无法配置采样率：</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="616"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="911"/>
         <source>Failed to configure sample count:</source>
         <translation>无法配置采样计数：</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="654"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="959"/>
         <source>Missing Cursors</source>
         <translation>缺少光标</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="654"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="959"/>
         <source>You need to set the cursors before you can save the data enclosed by them to a session file (e.g. using the Show Cursors button).</source>
         <translation>您需要设置光标，然后才能将光标范围内的数据保存到会话文件中（例如，使用“显示光标”按钮）。</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="672"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="977"/>
         <source>Invalid Range</source>
         <translation>无效的范围</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="672"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="977"/>
         <source>The cursors don&apos;t define a valid range of samples.</source>
         <translation>光标没有定义有效的采样范围。</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="684"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="989"/>
         <source>%1 files </source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="692"/>
-        <location filename="../pv/toolbars/mainbar.cpp" line="742"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="997"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1050"/>
         <source>All Files</source>
         <translation>所有文件</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="696"/>
-        <location filename="../pv/toolbars/mainbar.cpp" line="873"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="999"/>
+        <source>PulseView capture collection (*.srcollection);;All Files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1002"/>
         <source>Save File</source>
         <translation>保存文件</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="708"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1016"/>
         <source>Export %1</source>
         <translation>导出 %1</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="739"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1047"/>
         <source>%1 files</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="750"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1058"/>
         <source>Import File</source>
         <translation>导入文件</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="759"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1067"/>
         <source>Import %1</source>
         <translation>导入 %1</translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="832"/>
-        <location filename="../pv/toolbars/mainbar.cpp" line="890"/>
-        <source>Open File</source>
-        <translation>打开文件</translation>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1182"/>
+        <source>Open Capture Data</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="832"/>
-        <source>sigrok Sessions (*.sr);;All Files (*)</source>
-        <translation></translation>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1182"/>
+        <source>sigrok Capture Data (*.sr);;All Files (*)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="873"/>
-        <location filename="../pv/toolbars/mainbar.cpp" line="890"/>
-        <source>PulseView Session Setups (*.pvs);;All Files (*)</source>
-        <translation></translation>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1241"/>
+        <source>Trigger (serial)...</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pv/toolbars/mainbar.cpp" line="958"/>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1244"/>
+        <source>Trigger (%1)...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1273"/>
+        <source>Cannot configure trigger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="1322"/>
         <source>Total sampling time: %1</source>
         <translation>总采样时间： %1</translation>
     </message>
@@ -1112,194 +2864,166 @@ PulseView可能需要重新启动才能正确显示。</translation>
         <translation>保存... ( &amp;S )</translation>
     </message>
     <message>
-        <location filename="../pv/views/decoder_binary/view.cpp" line="270"/>
-        <location filename="../pv/views/decoder_binary/view.cpp" line="310"/>
+        <location filename="../pv/views/decoder_binary/view.cpp" line="266"/>
+        <location filename="../pv/views/decoder_binary/view.cpp" line="306"/>
         <source>Save Binary Data</source>
         <translation>保存二进制数据</translation>
     </message>
     <message>
-        <location filename="../pv/views/decoder_binary/view.cpp" line="270"/>
+        <location filename="../pv/views/decoder_binary/view.cpp" line="266"/>
         <source>Binary Data Files (*.bin);;All Files (*)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/decoder_binary/view.cpp" line="289"/>
-        <location filename="../pv/views/decoder_binary/view.cpp" line="349"/>
+        <location filename="../pv/views/decoder_binary/view.cpp" line="285"/>
+        <location filename="../pv/views/decoder_binary/view.cpp" line="337"/>
         <source>Error</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/decoder_binary/view.cpp" line="289"/>
-        <location filename="../pv/views/decoder_binary/view.cpp" line="349"/>
+        <location filename="../pv/views/decoder_binary/view.cpp" line="285"/>
+        <location filename="../pv/views/decoder_binary/view.cpp" line="337"/>
         <source>File %1 could not be written to.</source>
         <translation>文件 %1 无法保存。</translation>
     </message>
     <message>
-        <location filename="../pv/views/decoder_binary/view.cpp" line="310"/>
+        <location filename="../pv/views/decoder_binary/view.cpp" line="306"/>
         <source>Hex Dumps (*.txt);;All Files (*)</source>
-        <translation></translation>
-    </message>
-</context>
-<context>
-    <name>pv::views::tabular_decoder::AnnotationCollectionModel</name>
-    <message>
-        <location filename="../pv/views/tabular_decoder/model.cpp" line="56"/>
-        <source>Sample</source>
-        <translation>采样</translation>
-    </message>
-    <message>
-        <location filename="../pv/views/tabular_decoder/model.cpp" line="57"/>
-        <source>Time</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../pv/views/tabular_decoder/model.cpp" line="58"/>
-        <source>Decoder</source>
-        <translation>解码器</translation>
-    </message>
-    <message>
-        <location filename="../pv/views/tabular_decoder/model.cpp" line="59"/>
-        <source>Ann Row</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../pv/views/tabular_decoder/model.cpp" line="60"/>
-        <source>Ann Class</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../pv/views/tabular_decoder/model.cpp" line="61"/>
-        <source>Value</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../pv/views/tabular_decoder/model.cpp" line="83"/>
-        <source>s</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../pv/views/tabular_decoder/model.cpp" line="83"/>
-        <source>sa</source>
         <translation></translation>
     </message>
 </context>
 <context>
     <name>pv::views::tabular_decoder::View</name>
     <message>
-        <location filename="../pv/views/tabular_decoder/view.cpp" line="176"/>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="201"/>
         <source>Decoder:</source>
         <translation>解码器：</translation>
     </message>
     <message>
-        <location filename="../pv/views/tabular_decoder/view.cpp" line="198"/>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="204"/>
+        <source>Filter decoded data...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="232"/>
         <source>Hide Hidden Rows/Classes</source>
         <translation>隐藏隐藏的行/列</translation>
     </message>
     <message>
-        <location filename="../pv/views/tabular_decoder/view.cpp" line="202"/>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="236"/>
         <source>&amp;Save...</source>
         <translation>保存... ( &amp;S )</translation>
     </message>
     <message>
-        <location filename="../pv/views/tabular_decoder/view.cpp" line="378"/>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="409"/>
         <source>Save Annotations as CSV</source>
         <translation>将解码数据另存为CSV</translation>
     </message>
     <message>
-        <location filename="../pv/views/tabular_decoder/view.cpp" line="378"/>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="409"/>
         <source>CSV Files (*.csv);;Text Files (*.txt);;All Files (*)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/tabular_decoder/view.cpp" line="446"/>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="477"/>
         <source>Error</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/tabular_decoder/view.cpp" line="446"/>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="477"/>
         <source>File %1 could not be written to.</source>
         <translation>文件 %1 无法保存。</translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="646"/>
+        <source> %1 rows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/tabular_decoder/view.cpp" line="648"/>
+        <source> %1 / %2</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>pv::views::trace::AnalogSignal</name>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="802"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="826"/>
         <source>Number of pos vertical divs</source>
         <translation>正区间div垂直细分网格数</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="810"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="834"/>
         <source>Number of neg vertical divs</source>
         <translation>负区间div垂直细分网格数</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="815"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="839"/>
         <source> pixels</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="819"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="843"/>
         <source>Div height</source>
         <translation>Div高度</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="837"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="861"/>
         <source>V/div</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="841"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="865"/>
         <source>Vertical resolution</source>
         <translation>垂直分辨率</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="850"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="874"/>
         <source>Autoranging</source>
         <translation>自动量程</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="855"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="879"/>
         <source>none</source>
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="857"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="881"/>
         <source>to logic via threshold</source>
         <translation>通过阈值转换为逻辑</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="859"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="883"/>
         <source>to logic via schmitt-trigger</source>
         <translation>通过施密特触发器转换为逻辑</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="865"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="889"/>
         <source>Conversion</source>
         <translation>转换</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="874"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="898"/>
         <source>Conversion threshold(s)</source>
         <translation>转换阈值</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="884"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="908"/>
         <source>analog</source>
         <translation>模拟</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="885"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="909"/>
         <source>converted</source>
         <translation>转换</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="886"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="910"/>
         <source>analog+converted</source>
         <translation>模拟+转换</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/analogsignal.cpp" line="891"/>
+        <location filename="../pv/views/trace/analogsignal.cpp" line="915"/>
         <source>Show traces for</source>
         <translation>显示采集</translation>
     </message>
@@ -1333,118 +3057,118 @@ PulseView可能需要重新启动才能正确显示。</translation>
 <context>
     <name>pv::views::trace::DecodeTrace</name>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="456"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="519"/>
         <source>&lt;p&gt;&lt;i&gt;No decoders in the stack&lt;/i&gt;&lt;/p&gt;</source>
         <translation>&lt;p&gt;&lt;i&gt;堆叠中没有解码器&lt;/i&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="467"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="530"/>
         <source>&lt;i&gt;* Required channels&lt;/i&gt;</source>
         <translation>&lt;i&gt;* 所需通道&lt;/i&gt;</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="471"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="534"/>
         <source>Stack Decoder</source>
         <translation>堆叠解码器</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="472"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="535"/>
         <source>Stack a higher-level decoder on top of this one</source>
         <translation>在这之上面堆叠一个更高级别的解码器</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="486"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="549"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="528"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="591"/>
         <source>Resume decoding</source>
         <translation>继续解码</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="535"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="598"/>
         <source>Pause decoding</source>
         <translation>暂停解码</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="543"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="606"/>
         <source>Copy annotation text to clipboard</source>
         <translation>将解码数据复制到剪贴板</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="552"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="615"/>
         <source>Export all annotations</source>
         <translation>导出所有解码数据</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="559"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="622"/>
         <source>Export all annotations for this row</source>
         <translation>导出此行的解码数据</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="568"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="631"/>
         <source>Export all annotations, starting here</source>
         <translation>导出从这以后所有的解码数据</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="575"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="638"/>
         <source>Export annotations for this row, starting here</source>
         <translation>导出从这以后此行的解码数据</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="584"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="647"/>
         <source>Export all annotations within cursor range</source>
         <translation>导出光标范围内所有的解码数据</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="591"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="654"/>
         <source>Export annotations for this row within cursor range</source>
         <translation>导出光标范围内此行的解码数据</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="1079"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="1140"/>
         <source>%1:
 %2</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="1123"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="1184"/>
         <source>&lt;b&gt;%1&lt;/b&gt; (%2) %3</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="1192"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="1253"/>
         <source>Export annotations</source>
         <translation>导出解码数据</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="1192"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="1253"/>
         <source>Text Files (*.txt);;All Files (*)</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="1257"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="1318"/>
         <source>Error</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="1257"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="1318"/>
         <source>File %1 could not be written to.</source>
         <translation>文件 %1 无法保存。</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="1324"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="1371"/>
         <source>Show this row</source>
         <translation>显示此行</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="1335"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="1382"/>
         <source>Show All</source>
         <translation>全部显示</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/decodetrace.cpp" line="1343"/>
+        <location filename="../pv/views/trace/decodetrace.cpp" line="1390"/>
         <source>Hide All</source>
         <translation>全部隐藏</translation>
     </message>
@@ -1452,17 +3176,17 @@ PulseView可能需要重新启动才能正确显示。</translation>
 <context>
     <name>pv::views::trace::Flag</name>
     <message>
-        <location filename="../pv/views/trace/flag.cpp" line="132"/>
+        <location filename="../pv/views/trace/flag.cpp" line="144"/>
         <source>Text</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/flag.cpp" line="141"/>
+        <location filename="../pv/views/trace/flag.cpp" line="153"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/flag.cpp" line="146"/>
+        <location filename="../pv/views/trace/flag.cpp" line="158"/>
         <source>Disable snapping</source>
         <translation>禁用捕捉</translation>
     </message>
@@ -1478,49 +3202,54 @@ PulseView可能需要重新启动才能正确显示。</translation>
 <context>
     <name>pv::views::trace::LogicSignal</name>
     <message>
-        <location filename="../pv/views/trace/logicsignal.cpp" line="423"/>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="429"/>
         <source>No trigger</source>
         <translation>无触发</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/logicsignal.cpp" line="428"/>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="434"/>
         <source>Trigger on rising edge</source>
         <translation>上升沿触发</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/logicsignal.cpp" line="433"/>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="439"/>
         <source>Trigger on high level</source>
         <translation>高电平触发</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/logicsignal.cpp" line="438"/>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="444"/>
         <source>Trigger on falling edge</source>
         <translation>下降沿触发</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/logicsignal.cpp" line="443"/>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="449"/>
         <source>Trigger on low level</source>
         <translation>低电平触发</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/logicsignal.cpp" line="448"/>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="454"/>
         <source>Trigger on rising or falling edge</source>
         <translation>上升沿或下降沿触发</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/logicsignal.cpp" line="535"/>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="541"/>
         <source> pixels</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/logicsignal.cpp" line="539"/>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="545"/>
         <source>Trace height</source>
         <translation>通道高度</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/logicsignal.cpp" line="563"/>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="564"/>
         <source>Trigger</source>
         <translation>触发</translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/logicsignal.cpp" line="565"/>
+        <source>Use the Trigger button in the toolbar to edit this sequence.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1980,7 +3709,7 @@ until (condition)
     <message>
         <location filename="../pv/views/trace/mathsignal.cpp" line="251"/>
         <source>Logic</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">逻辑</translation>
     </message>
     <message>
         <location filename="../pv/views/trace/mathsignal.cpp" line="252"/>
@@ -2001,69 +3730,82 @@ until (condition)
 <context>
     <name>pv::views::trace::MathSignal</name>
     <message>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="317"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="313"/>
         <source>Expression</source>
         <translation>表达式</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="321"/>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="331"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="317"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="327"/>
         <source>same as session</source>
         <translation>与会话相同</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="322"/>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="332"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="318"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="328"/>
         <source>100</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="323"/>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="333"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="319"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="329"/>
         <source>10000</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="324"/>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="334"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="320"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="330"/>
         <source>1000000</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="327"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="323"/>
         <source>Number of Samples</source>
         <translation>采样数</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/mathsignal.cpp" line="335"/>
+        <location filename="../pv/views/trace/mathsignal.cpp" line="331"/>
         <source>Sample rate</source>
         <translation>采样率</translation>
     </message>
 </context>
 <context>
+    <name>pv::views::trace::OverviewMinimap</name>
+    <message>
+        <location filename="../pv/views/trace/overviewminimap.cpp" line="66"/>
+        <source>Overview minimap — click to jump, drag window to pan, drag edges or scroll to zoom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/overviewminimap.cpp" line="130"/>
+        <source>Capture overview minimap — run a capture or open a file to inspect the full timeline</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>pv::views::trace::Ruler</name>
     <message>
-        <location filename="../pv/views/trace/ruler.cpp" line="153"/>
+        <location filename="../pv/views/trace/ruler.cpp" line="157"/>
         <source>Create marker here</source>
         <translation>在此处创建标记</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/ruler.cpp" line="157"/>
+        <location filename="../pv/views/trace/ruler.cpp" line="161"/>
         <source>Set as zero point</source>
         <translation>设为零点</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/ruler.cpp" line="162"/>
+        <location filename="../pv/views/trace/ruler.cpp" line="166"/>
         <source>Reset zero point</source>
         <translation>重置零点</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/ruler.cpp" line="175"/>
+        <location filename="../pv/views/trace/ruler.cpp" line="179"/>
         <source>Disable mouse hover marker</source>
         <translation>禁用鼠标位置标记</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/ruler.cpp" line="175"/>
+        <location filename="../pv/views/trace/ruler.cpp" line="179"/>
         <source>Enable mouse hover marker</source>
         <translation>启用鼠标位置标记</translation>
     </message>
@@ -2089,45 +3831,140 @@ until (condition)
 <context>
     <name>pv::views::trace::StandardBar</name>
     <message>
-        <location filename="../pv/views/trace/standardbar.cpp" line="54"/>
+        <location filename="../pv/views/trace/standardbar.cpp" line="46"/>
+        <source>Compress Idle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="60"/>
         <source>Zoom &amp;In</source>
         <translation>放大</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/standardbar.cpp" line="62"/>
+        <location filename="../pv/views/trace/standardbar.cpp" line="63"/>
+        <source>Zoom In (+)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="64"/>
+        <source>Zoom in on the time axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="68"/>
         <source>Zoom &amp;Out</source>
         <translation>缩小</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/standardbar.cpp" line="70"/>
+        <location filename="../pv/views/trace/standardbar.cpp" line="71"/>
+        <source>Zoom Out (-)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="72"/>
+        <source>Zoom out on the time axis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="77"/>
         <source>Zoom to &amp;Fit</source>
         <translation>适应窗口</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/standardbar.cpp" line="82"/>
+        <location filename="../pv/views/trace/standardbar.cpp" line="80"/>
+        <source>Zoom to Fit (F)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="81"/>
+        <source>Fit the entire capture in the view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="89"/>
+        <source>Show/Hide Measurement Cursors (C)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="90"/>
+        <source>Toggle vertical time-measurement cursors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="95"/>
         <source>Show &amp;Cursors</source>
         <translation>显示光标</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/standardbar.cpp" line="85"/>
+        <location filename="../pv/views/trace/standardbar.cpp" line="99"/>
+        <source>Compress Idle Intervals: Visually fold long unchanged intervals on digital inputs (real times and samples stay unchanged).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="100"/>
+        <source>Visually fold long idle intervals in digital captures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="104"/>
+        <source>Idle &gt;= </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="105"/>
+        <source> ms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="107"/>
+        <source>Minimum unchanged interval to fold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="136"/>
         <source>Display last segment only</source>
         <translation>仅显示最后一段</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/standardbar.cpp" line="90"/>
+        <location filename="../pv/views/trace/standardbar.cpp" line="141"/>
         <source>Display last complete segment only</source>
         <translation>仅显示最后一个完整分段</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/standardbar.cpp" line="95"/>
+        <location filename="../pv/views/trace/standardbar.cpp" line="146"/>
         <source>Display a single segment</source>
         <translation>仅显示一段</translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="313"/>
+        <source>Capture %1: %2
+%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="321"/>
+        <source>
+Source sample: %1
+From stream start: %2 (received sample clock)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="327"/>
+        <source>
+Trigger spacing: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/standardbar.cpp" line="330"/>
+        <source>
+Each capture has its own time axis. The time between captures is unknown.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>pv::views::trace::TimeMarker</name>
     <message>
-        <location filename="../pv/views/trace/timemarker.cpp" line="191"/>
+        <location filename="../pv/views/trace/timemarker.cpp" line="198"/>
         <source>Time</source>
         <translation></translation>
     </message>
@@ -2135,17 +3972,17 @@ until (condition)
 <context>
     <name>pv::views::trace::Trace</name>
     <message>
-        <location filename="../pv/views/trace/trace.cpp" line="229"/>
+        <location filename="../pv/views/trace/trace.cpp" line="231"/>
         <source>Create marker here</source>
         <translation>在此处创建标记</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/trace.cpp" line="338"/>
+        <location filename="../pv/views/trace/trace.cpp" line="340"/>
         <source>Color</source>
         <translation>颜色</translation>
     </message>
     <message>
-        <location filename="../pv/views/trace/trace.cpp" line="403"/>
+        <location filename="../pv/views/trace/trace.cpp" line="405"/>
         <source>Name</source>
         <translation></translation>
     </message>
@@ -2161,9 +3998,80 @@ until (condition)
 <context>
     <name>pv::views::trace::View</name>
     <message>
-        <location filename="../pv/views/trace/view.cpp" line="1610"/>
+        <location filename="../pv/views/trace/view.cpp" line="638"/>
+        <source>Idle: %1 (display compressed; real time preserved)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="707"/>
+        <source>Stop capture before compressing idle time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="716"/>
+        <location filename="../pv/views/trace/view.cpp" line="2022"/>
+        <source>Idle compression requires digital traces only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="722"/>
+        <source>Idle compression requires one synchronized digital segment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="728"/>
+        <source>No timed digital capture to compress</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="734"/>
+        <source>Idle threshold exceeds the capture range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="747"/>
+        <source>Finding idle intervals...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="757"/>
+        <source>Capture changed; idle compression disabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="813"/>
+        <source>No idle intervals at this threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="814"/>
+        <source>%1 folded pauses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/view.cpp" line="1916"/>
         <source>Create marker here</source>
         <translation>在此处创建标记</translation>
+    </message>
+</context>
+<context>
+    <name>pv::views::trace::Viewport</name>
+    <message>
+        <location filename="../pv/views/trace/viewport.cpp" line="405"/>
+        <location filename="../pv/views/trace/viewport.cpp" line="409"/>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/viewport.cpp" line="405"/>
+        <location filename="../pv/views/trace/viewport.cpp" line="409"/>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pv/views/trace/viewport.cpp" line="407"/>
+        <source>T: %1  |  %2: %3  |  Duty: %4%</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2182,26 +4090,36 @@ until (condition)
 <context>
     <name>pv::widgets::DeviceToolButton</name>
     <message>
-        <location filename="../pv/widgets/devicetoolbutton.cpp" line="80"/>
-        <location filename="../pv/widgets/devicetoolbutton.cpp" line="87"/>
-        <source>&lt;No Device&gt;</source>
-        <translation></translation>
+        <location filename="../pv/widgets/devicetoolbutton.cpp" line="96"/>
+        <location filename="../pv/widgets/devicetoolbutton.cpp" line="103"/>
+        <source>No Device</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>pv::widgets::ExportMenu</name>
     <message>
-        <location filename="../pv/widgets/exportmenu.cpp" line="71"/>
+        <location filename="../pv/widgets/exportmenu.cpp" line="85"/>
         <source>Export %1...</source>
         <translation>导出 %1...</translation>
+    </message>
+    <message>
+        <location filename="../pv/widgets/exportmenu.cpp" line="85"/>
+        <source>%1...</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>pv::widgets::ImportMenu</name>
     <message>
-        <location filename="../pv/widgets/importmenu.cpp" line="68"/>
+        <location filename="../pv/widgets/importmenu.cpp" line="85"/>
         <source>Import %1...</source>
         <translation>导入 %1...</translation>
+    </message>
+    <message>
+        <location filename="../pv/widgets/importmenu.cpp" line="85"/>
+        <source>%1...</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

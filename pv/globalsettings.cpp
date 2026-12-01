@@ -29,6 +29,7 @@
 #include <QPixmapCache>
 #include <QString>
 #include <QStyle>
+#include <QStyleFactory>
 #include <QtGlobal>
 
 #include "globalsettings.hpp"
@@ -42,14 +43,7 @@ using std::vector;
 
 namespace pv {
 
-const vector< pair<QString, QString> > Themes {
-	{"None" , ""},
-	{"QDarkStyleSheet", ":/themes/qdarkstyle/style.qss"},
-	{"DarkStyle", ":/themes/darkstyle/darkstyle.qss"}
-};
-
 const QString GlobalSettings::Key_General_Language = "General_Language";
-const QString GlobalSettings::Key_General_Theme = "General_Theme";
 const QString GlobalSettings::Key_General_Style = "General_Style";
 const QString GlobalSettings::Key_General_SaveWithSetup = "General_SaveWithSetup";
 const QString GlobalSettings::Key_General_StartAllSessions = "General_StartAllSessions";
@@ -67,6 +61,7 @@ const QString GlobalSettings::Key_View_ConversionThresholdDispMode = "View_Conve
 const QString GlobalSettings::Key_View_DefaultDivHeight = "View_DefaultDivHeight";
 const QString GlobalSettings::Key_View_DefaultLogicHeight = "View_DefaultLogicHeight";
 const QString GlobalSettings::Key_View_ShowHoverMarker = "View_ShowHoverMarker";
+const QString GlobalSettings::Key_View_HoverMeasurements = "View_HoverMeasurements";
 const QString GlobalSettings::Key_View_KeepRulerItemSelected = "View_KeepRulerItemSelected";
 const QString GlobalSettings::Key_View_SnapDistance = "View_SnapDistance";
 const QString GlobalSettings::Key_View_CursorFillColor = "View_CursorFillColor";
@@ -112,11 +107,10 @@ void GlobalSettings::set_defaults_where_needed()
 		apply_language();
 	}
 
-	// Use no theme by default
-	if (!contains(Key_General_Theme))
-		setValue(Key_General_Theme, 0);
+	// Use Fusion widget style by default
 	if (!contains(Key_General_Style))
-		setValue(Key_General_Style, "");
+		setValue(Key_General_Style,
+			QStyleFactory::keys().contains("Fusion", Qt::CaseInsensitive) ? "Fusion" : "");
 
 	// Save setup with .sr files by default
 	if (!contains(Key_General_SaveWithSetup))
@@ -133,6 +127,10 @@ void GlobalSettings::set_defaults_where_needed()
 	// Enable colored trace backgrounds by default
 	if (!contains(Key_View_ColoredBG))
 		setValue(Key_View_ColoredBG, true);
+
+	// Enable live hover measurements by default
+	if (!contains(Key_View_HoverMeasurements))
+		setValue(Key_View_HoverMeasurements, true);
 
 	// Enable showing sampling points by default
 	if (!contains(Key_View_ShowSamplingPoints))
@@ -208,60 +206,20 @@ bool GlobalSettings::current_theme_is_dark()
 
 void GlobalSettings::apply_theme()
 {
-	QString theme_name    = Themes.at(value(Key_General_Theme).toInt()).first;
-	QString resource_name = Themes.at(value(Key_General_Theme).toInt()).second;
-
-	if (!resource_name.isEmpty()) {
-		QFile file(resource_name);
-		file.open(QFile::ReadOnly | QFile::Text);
-		qApp->setStyleSheet(file.readAll());
-	} else
-		qApp->setStyleSheet("");
-
+	qApp->setStyleSheet("");
 	qApp->setPalette(default_palette_);
 
 	const QString style = value(Key_General_Style).toString();
-	if (style.isEmpty())
-		qApp->setStyle(default_style_);
-	else
+	if (style.isEmpty()) {
+		if (QStyleFactory::keys().contains("Fusion", Qt::CaseInsensitive))
+			qApp->setStyle("Fusion");
+		else
+			qApp->setStyle(default_style_);
+	} else {
 		qApp->setStyle(style);
+	}
 
 	is_dark_theme_ = false;
-
-	if (theme_name.compare("QDarkStyleSheet") == 0) {
-		QPalette dark_palette;
-		dark_palette.setColor(QPalette::Window, QColor(53, 53, 53));
-		dark_palette.setColor(QPalette::WindowText, Qt::white);
-		dark_palette.setColor(QPalette::Base, QColor(42, 42, 42));
-		dark_palette.setColor(QPalette::Dark, QColor(35, 35, 35));
-		dark_palette.setColor(QPalette::Highlight, QColor(42, 130, 218));
-		qApp->setPalette(dark_palette);
-		is_dark_theme_ = true;
-	} else if (theme_name.compare("DarkStyle") == 0) {
-		QPalette dark_palette;
-		dark_palette.setColor(QPalette::Window, QColor(53, 53, 53));
-		dark_palette.setColor(QPalette::WindowText, Qt::white);
-		dark_palette.setColor(QPalette::Disabled, QPalette::WindowText, QColor(127, 127, 127));
-		dark_palette.setColor(QPalette::Base, QColor(42, 42, 42));
-		dark_palette.setColor(QPalette::AlternateBase, QColor(66, 66, 66));
-		dark_palette.setColor(QPalette::ToolTipBase, Qt::white);
-		dark_palette.setColor(QPalette::ToolTipText, QColor(53, 53, 53));
-		dark_palette.setColor(QPalette::Text, Qt::white);
-		dark_palette.setColor(QPalette::Disabled, QPalette::Text, QColor(127, 127, 127));
-		dark_palette.setColor(QPalette::Dark, QColor(35, 35, 35));
-		dark_palette.setColor(QPalette::Shadow, QColor(20, 20, 20));
-		dark_palette.setColor(QPalette::Button, QColor(53, 53, 53));
-		dark_palette.setColor(QPalette::ButtonText, Qt::white);
-		dark_palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(127, 127, 127));
-		dark_palette.setColor(QPalette::BrightText, Qt::red);
-		dark_palette.setColor(QPalette::Link, QColor(42, 130, 218));
-		dark_palette.setColor(QPalette::Highlight, QColor(42, 130, 218));
-		dark_palette.setColor(QPalette::Disabled, QPalette::Highlight, QColor(80, 80, 80));
-		dark_palette.setColor(QPalette::HighlightedText, Qt::white);
-		dark_palette.setColor(QPalette::Disabled, QPalette::HighlightedText, QColor(127, 127, 127));
-		qApp->setPalette(dark_palette);
-		is_dark_theme_ = true;
-	}
 
 	QPixmapCache::clear();
 }
@@ -334,11 +292,7 @@ void GlobalSettings::store_gvariant(QSettings &settings, GVariant *v)
 		g_variant_get_size(v));
 
 	settings.setValue("value", var_data);
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 	settings.setValue("type", (const char *)var_type_str);
-#else
-	settings.setValue("type", var_type_str);
-#endif
 
 	g_free(var_type_str);
 }

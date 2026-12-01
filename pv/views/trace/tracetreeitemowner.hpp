@@ -94,6 +94,8 @@ public:
 
 	virtual void restack_items();
 
+	virtual int top_padding() const { return 0; }
+
 	/**
 	 * Computes the vertical extents of the contents of this row item owner.
 	 * @return A pair containing the minimum and maximum y-values.

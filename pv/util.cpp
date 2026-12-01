@@ -26,6 +26,8 @@
 #include <sstream>
 
 #include <QDebug>
+#include <QDir>
+#include <QFileInfo>
 #include <QTextStream>
 
 using std::fixed;
@@ -40,6 +42,16 @@ using namespace Qt;
 
 namespace pv {
 namespace util {
+
+QString setup_file_path(const QString& capture_file)
+{
+	const QFileInfo file(capture_file);
+	QString basename = file.fileName();
+	const int extension = basename.lastIndexOf('.');
+	if (extension > 0)
+		basename.truncate(extension);
+	return file.absoluteDir().filePath(basename + ".pvs");
+}
 
 static QTextStream& operator<<(QTextStream& stream, SIPrefix prefix)
 {
@@ -112,18 +124,16 @@ static QTextStream& operator<<(QTextStream& stream, const Timestamp& t)
 
 SIPrefix determine_value_prefix(double v)
 {
-	SIPrefix prefix;
+	if (v == 0)
+		return SIPrefix::none;
 
-	if (v == 0) {
-		prefix = SIPrefix::none;
-	} else {
-		int exp = exponent(SIPrefix::yotta);
-		prefix = SIPrefix::yocto;
-		while ((fabs(v) * pow(10, exp)) > 999 &&
-				prefix < SIPrefix::yotta) {
-			prefix = successor(prefix);
-			exp -= 3;
-		}
+	// Scale magnitude into yocto units (10^24) and step down by 1000x per SI
+	// prefix until the scaled value fits under 1000 (avoids calling pow() per step).
+	double scaled = fabs(v) * 1e24;
+	SIPrefix prefix = SIPrefix::yocto;
+	while (scaled > 999.0 && prefix < SIPrefix::yotta) {
+		prefix = successor(prefix);
+		scaled *= 1e-3;
 	}
 
 	return prefix;
@@ -268,13 +278,18 @@ QString format_time_minutes(const Timestamp& t, signed precision, bool sign)
 vector<string> split_string(string text, string separator)
 {
 	vector<string> result;
-	size_t pos;
-
-	while ((pos = text.find(separator)) != std::string::npos) {
-		result.push_back(text.substr(0, pos));
-		text = text.substr(pos + separator.length());
+	if (separator.empty()) {
+		result.push_back(std::move(text));
+		return result;
 	}
-	result.push_back(text);
+
+	size_t start = 0;
+	size_t pos;
+	while ((pos = text.find(separator, start)) != std::string::npos) {
+		result.push_back(text.substr(start, pos - start));
+		start = pos + separator.length();
+	}
+	result.push_back(text.substr(start));
 
 	return result;
 }
@@ -289,11 +304,7 @@ vector<string> split_string(string text, string separator)
  */
 std::streamsize text_width(const QFontMetrics &metric, const QString &string)
 {
-#if QT_VERSION >= QT_VERSION_CHECK(5, 11, 0)
 	return metric.horizontalAdvance(string);
-#else
-	return metric.width(string);
-#endif
 }
 
 } // namespace util
