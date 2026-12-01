@@ -29,6 +29,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
+#include <QUuid>
 
 #include "devicemanager.hpp"
 #include "mainwindow.hpp"
@@ -1234,6 +1235,11 @@ void Session::start_capture(function<void (const QString)> error_handler)
 		}
 	}
 
+	if (!annotations_.empty()) {
+		annotations_.clear();
+		Q_EMIT annotations_changed();
+	}
+
 	active_capture_count_ = using_file_device() ? 1 : captures_per_run();
 	active_window_mode_ = stream_windows_enabled() && !using_file_device();
 	if (active_capture_count_ > 1) {
@@ -1653,6 +1659,55 @@ bool Session::all_segments_complete(uint32_t segment_id) const
 MetadataObjManager* Session::metadata_obj_manager()
 {
 	return &metadata_obj_manager_;
+}
+
+const std::vector<Session::TimeAnnotation>& Session::annotations() const
+{
+	return annotations_;
+}
+
+void Session::set_annotations(std::vector<TimeAnnotation> annotations)
+{
+	annotations_ = std::move(annotations);
+	Q_EMIT annotations_changed();
+}
+
+void Session::add_annotation(const util::Timestamp &start_time,
+	const util::Timestamp &end_time, const QString &text)
+{
+	const util::Timestamp t0 = (start_time <= end_time) ? start_time : end_time;
+	const util::Timestamp t1 = (start_time <= end_time) ? end_time : start_time;
+	annotations_.push_back(TimeAnnotation{
+		QUuid::createUuid().toString(QUuid::WithoutBraces),
+		t0,
+		t1,
+		text
+	});
+	Q_EMIT annotations_changed();
+}
+
+bool Session::update_annotation(const QString &id, const QString &text)
+{
+	for (auto &ann : annotations_) {
+		if (ann.id == id) {
+			ann.text = text;
+			Q_EMIT annotations_changed();
+			return true;
+		}
+	}
+	return false;
+}
+
+bool Session::remove_annotation(const QString &id)
+{
+	for (auto it = annotations_.begin(); it != annotations_.end(); ++it) {
+		if (it->id == id) {
+			annotations_.erase(it);
+			Q_EMIT annotations_changed();
+			return true;
+		}
+	}
+	return false;
 }
 
 void Session::set_capture_state(capture_state state)

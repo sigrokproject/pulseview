@@ -125,7 +125,7 @@ void TraceTreeItemOwner::restack_items()
 					(bext.first + bext.second) / 2;
 		});
 
-	int total_offset = 0;
+	int total_offset = top_padding();
 	for (shared_ptr<TraceTreeItem> r : items) {
 		const pair<int, int> extents = r->v_extents();
 		if (extents.first == 0 && extents.second == 0)

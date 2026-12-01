@@ -118,6 +118,9 @@ public:
 	Session& session();  // This method is needed for TraceTreeItemOwner, not ViewBase
 	const Session& session() const;  // This method is needed for TraceTreeItemOwner, not ViewBase
 
+	static constexpr int AnnotationLaneHeight = 10;
+	int top_padding() const override { return AnnotationLaneHeight; }
+
 	/**
 	 * Returns the signals contained in this view.
 	 */
@@ -537,11 +540,14 @@ private:
 	QSplitter *splitter_;
 	class OverviewMinimap *minimap_;
 
-	QShortcut *zoom_in_shortcut_, *zoom_in_shortcut_2_;
+	QShortcut *zoom_in_shortcut_, *zoom_in_shortcut_2_, *zoom_in_shortcut_3_;
 	QShortcut *zoom_out_shortcut_, *zoom_out_shortcut_2_;
 	QShortcut *home_shortcut_, *end_shortcut_;
+	QShortcut *pan_left_shortcut_, *pan_right_shortcut_;
+	QShortcut *pan_fast_left_shortcut_, *pan_fast_right_shortcut_;
 	QShortcut *grab_ruler_left_shortcut_, *grab_ruler_right_shortcut_;
 	QShortcut *cancel_grab_shortcut_;
+	QShortcut *add_annotation_shortcut_;
 
 	mutable mutex signal_mutex_;
 	vector< shared_ptr<Signal> > signals_;

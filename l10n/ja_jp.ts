@@ -219,6 +219,37 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::MainWindow</name>
     <message>
+        <location filename="../pv/mainwindow.cpp" line="716"/>
+        <source>Import &amp;sigrok Capture (.sr)...</source>
+        <translation>&amp;sigrok キャプチャをインポート (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="726"/>
+        <source>Export &amp;sigrok Capture (.sr)...</source>
+        <translation>&amp;sigrok キャプチャをエクスポート (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="735"/>
+        <source>Export Selected &amp;sigrok Capture (.sr)...</source>
+        <translation>選択した &amp;sigrok キャプチャをエクスポート (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1338"/>
+        <location filename="../pv/mainwindow.cpp" line="1379"/>
+        <source>Overwrite Saved Annotations?</source>
+        <translation>保存された注釈を上書きしますか？</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1339"/>
+        <location filename="../pv/mainwindow.cpp" line="1380"/>
+        <source>This capture has saved annotations that will be lost if you proceed.
+
+Consider creating a new session tab to keep this capture and its annotations.</source>
+        <translation>このキャプチャには保存された注釈があり、続行すると失われます。
+
+このキャプチャと注釈を保持するには、新しいセッションタブを作成してください。</translation>
+    </message>
+    <message>
         <location filename="../pv/mainwindow.cpp" line="417"/>
         <source>Decoder Selector</source>
         <translation>デコーダー選択</translation>
@@ -2374,6 +2405,16 @@ Make sure the device is plugged in and try again.</source>
 </context>
 <context>
     <name>pv::toolbars::MainBar</name>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="977"/>
+        <source>Export Active Tab Only</source>
+        <translation>アクティブなタブのみをエクスポート</translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="978"/>
+        <source>This will only export the active capture tab. PulseView2 additions such as annotations will not be saved.</source>
+        <translation>アクティブなキャプチャタブのみがエクスポートされます。注釈などの PulseView2 の追加データは保存されません。</translation>
+    </message>
     <message>
         <location filename="../pv/toolbars/mainbar.cpp" line="171"/>
         <source>New &amp;View</source>

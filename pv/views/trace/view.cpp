@@ -35,6 +35,7 @@
 #include <QElapsedTimer>
 #include <QEvent>
 #include <QFontMetrics>
+#include <QInputDialog>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QScrollBar>
@@ -153,6 +154,8 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 	viewport_ = new Viewport(*this);
 	scrollarea_ = new CustomScrollArea(splitter_);
 	scrollarea_->setViewport(viewport_);
+	connect(&session_, &Session::annotations_changed,
+		viewport_, QOverload<>::of(&QWidget::update));
 	scrollarea_->setFrameShape(QFrame::NoFrame);
 
 	ruler_ = new Ruler(*this);
@@ -238,6 +241,9 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 
 	zoom_in_shortcut_2_ = new QShortcut(QKeySequence(Qt::Key_Up), this,
 		SLOT(on_zoom_in_shortcut_triggered()), nullptr, Qt::WidgetWithChildrenShortcut);
+	zoom_in_shortcut_3_ = new QShortcut(QKeySequence(Qt::Key_Equal), this,
+		SLOT(on_zoom_in_shortcut_triggered()), nullptr, Qt::WidgetWithChildrenShortcut);
+	zoom_in_shortcut_3_->setAutoRepeat(false);
 	zoom_out_shortcut_2_ = new QShortcut(QKeySequence(Qt::Key_Down), this,
 		SLOT(on_zoom_out_shortcut_triggered()), nullptr, Qt::WidgetWithChildrenShortcut);
 
@@ -248,6 +254,25 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 	end_shortcut_ = new QShortcut(QKeySequence(Qt::Key_End), this,
 		SLOT(on_scroll_to_end_shortcut_triggered()), nullptr, Qt::WidgetWithChildrenShortcut);
 	end_shortcut_->setAutoRepeat(false);
+
+	auto pan_by_fraction = [this](double frac) {
+		const int w = viewport_ ? viewport_->width() : 0;
+		if (w <= 0)
+			return;
+		set_scale_offset(scale_, pixel_to_time(w * frac));
+	};
+	pan_left_shortcut_ = new QShortcut(QKeySequence(Qt::Key_Left), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(pan_left_shortcut_, &QShortcut::activated, this, [=]{ pan_by_fraction(-0.1); });
+	pan_right_shortcut_ = new QShortcut(QKeySequence(Qt::Key_Right), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(pan_right_shortcut_, &QShortcut::activated, this, [=]{ pan_by_fraction(0.1); });
+	pan_fast_left_shortcut_ = new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Left), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(pan_fast_left_shortcut_, &QShortcut::activated, this, [=]{ pan_by_fraction(-0.5); });
+	pan_fast_right_shortcut_ = new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Right), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(pan_fast_right_shortcut_, &QShortcut::activated, this, [=]{ pan_by_fraction(0.5); });
 
 	grab_ruler_left_shortcut_ = new QShortcut(QKeySequence(Qt::Key_1), this,
 		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
@@ -264,8 +289,28 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 	cancel_grab_shortcut_ = new QShortcut(QKeySequence(Qt::Key_Escape), this,
 		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
 	connect(cancel_grab_shortcut_, &QShortcut::activated,
-		this, [=]{grabbed_widget_ = nullptr;});
+		this, [=]{
+			if (grabbed_widget_)
+				grabbed_widget_ = nullptr;
+			else if (show_cursors_)
+				show_cursors(false);
+		});
 	cancel_grab_shortcut_->setAutoRepeat(false);
+
+	add_annotation_shortcut_ = new QShortcut(QKeySequence(Qt::Key_A), this,
+		nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+	connect(add_annotation_shortcut_, &QShortcut::activated,
+		this, [=]{
+			if (!show_cursors_ || !cursors_)
+				return;
+			bool ok = false;
+			const QString text = QInputDialog::getMultiLineText(
+				this, tr("Add Annotation"), tr("Annotation:"), QString(), &ok);
+			if (ok && !text.trimmed().isEmpty())
+				session_.add_annotation(
+					cursors_->first()->time(), cursors_->second()->time(), text.trimmed());
+		});
+	add_annotation_shortcut_->setAutoRepeat(false);
 
 	// Trigger the initial event manually. The default device has signals
 	idle_scan_timer_.setInterval(0);
@@ -1569,11 +1614,12 @@ void View::adjust_top_margin()
 	assert(viewport_);
 
 	const pair<int, int> extents = v_extents();
-	const int top_margin = owner_visual_v_offset() + extents.first;
+	const int min_offset = extents.first - AnnotationLaneHeight;
+	const int top_margin = owner_visual_v_offset() + min_offset;
 
-	// Never leave empty space above the first trace
+	// Never leave empty space above the annotation lane
 	if (top_margin > 0)
-		set_v_offset(extents.first);
+		set_v_offset(min_offset);
 }
 
 void View::update_scroll()
@@ -1612,22 +1658,23 @@ void View::update_scroll()
 
 	updating_scroll_ = false;
 
-	// Set the vertical scrollbar: keep traces flush with the top and only
-	// enable scrolling when total trace height exceeds viewport height.
+	// Set the vertical scrollbar: keep traces below the annotation lane and only
+	// enable scrolling when total height exceeds viewport height.
 	vscrollbar->setPageStep(areaSize.height());
 	vscrollbar->setSingleStep(max(1, areaSize.height() / 8));
 
 	const pair<int, int> extents = v_extents();
 
 	if (extents.first != extents.second) {
-		const int trace_height = extents.second - extents.first;
-		const int max_offset = max(extents.first,
+		const int min_offset = extents.first - AnnotationLaneHeight;
+		const int trace_height = extents.second - min_offset;
+		const int max_offset = max(min_offset,
 			extents.second - areaSize.height());
 
-		vscrollbar->setRange(extents.first, max_offset);
+		vscrollbar->setRange(min_offset, max_offset);
 
 		if (areaSize.height() >= trace_height)
-			set_v_offset(extents.first);
+			set_v_offset(min_offset);
 	} else {
 		vscrollbar->setRange(0, 0);
 	}
@@ -1648,8 +1695,8 @@ void View::set_scroll_default()
 	assert(viewport_);
 
 	const pair<int, int> extents = v_extents();
-	// Always keep the first trace flush with the top under the time ruler
-	set_v_offset(extents.first);
+	// Keep the first trace below the annotation lane under the time ruler
+	set_v_offset(extents.first - AnnotationLaneHeight);
 }
 
 void View::adjust_channel_height(int delta_steps)
@@ -2276,7 +2323,7 @@ void View::signals_changed()
 		}
 
 	// Add and position the pending top levels items
-	int offset = v_extents().second;
+	int offset = std::max(top_padding(), v_extents().second);
 	for (shared_ptr<TraceTreeItem> item : new_top_level_items) {
 		// items may already have gained an owner when they were added to a group above
 		if (item->owner())

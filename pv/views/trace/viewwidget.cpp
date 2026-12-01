@@ -356,7 +356,7 @@ void ViewWidget::leaveEvent(QEvent*)
 		mouse_point_ = QPoint(INT_MIN, INT_MIN);
 
 	mouse_modifiers_ = Qt::NoModifier;
-	item_hover(nullptr, QPoint());
+	item_hover(nullptr, QPoint(INT_MIN, INT_MIN));
 
 	update();
 }

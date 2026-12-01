@@ -97,13 +97,21 @@ private:
 
 	void paintEvent(QPaintEvent *event);
 
+	void mousePressEvent(QMouseEvent *event);
+	void mouseReleaseEvent(QMouseEvent *event);
 	void mouseDoubleClickEvent(QMouseEvent *event);
+	void contextMenuEvent(QContextMenuEvent *event);
+	void keyPressEvent(QKeyEvent *event);
 
 	void wheelEvent(QWheelEvent *event);
 
 	void leaveEvent(QEvent *event);
 
+	void paint_annotations(QPainter &p);
 	void paint_hover_measurement(QPainter &p);
+	int annotation_index_at(const QPoint &pt) const;
+	void show_annotation_popup(const QString &id, const QPoint &anchor_pos);
+	void zoom_to_annotation(const QString &id);
 
 	void on_setting_changed(const QString &key, const QVariant &value);
 
@@ -119,6 +127,8 @@ private:
 	QPoint hover_pos_;
 	bool hover_active_;
 	bool hover_measurements_enabled_;
+	QString pressed_annotation_id_;
+	QString selected_annotation_id_;
 };
 
 } // namespace trace

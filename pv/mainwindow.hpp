@@ -171,6 +171,7 @@ private Q_SLOTS:
 
 	void on_open_workspace();
 	void on_save_workspace();
+	void on_save_workspace_quick();
 	void on_save_current_session();
 
 private:
@@ -183,6 +184,7 @@ private:
 	list< shared_ptr<Session> > sessions_;
 	shared_ptr<Session> last_focused_session_;
 	std::vector< shared_ptr<QTemporaryDir> > workspace_temp_dirs_;
+	QString current_workspace_path_;
 
 	map< QDockWidget*, shared_ptr<views::ViewBase> > view_docks_;
 	map< QDockWidget*, shared_ptr<subwindows::SubWindowBase> > sub_windows_;

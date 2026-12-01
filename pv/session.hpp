@@ -250,6 +250,20 @@ public:
 
 	MetadataObjManager* metadata_obj_manager();
 
+	struct TimeAnnotation {
+		QString id;
+		util::Timestamp start_time;
+		util::Timestamp end_time;
+		QString text;
+	};
+
+	const std::vector<TimeAnnotation>& annotations() const;
+	void set_annotations(std::vector<TimeAnnotation> annotations);
+	void add_annotation(const util::Timestamp &start_time,
+		const util::Timestamp &end_time, const QString &text);
+	bool update_annotation(const QString &id, const QString &text);
+	bool remove_annotation(const QString &id);
+
 private:
 	void set_capture_state(capture_state state);
 
@@ -315,6 +329,7 @@ Q_SIGNALS:
 	void add_view(ViewType type, Session *session);
 	void remove_view(shared_ptr<views::ViewBase> view);
 	void session_error_raised(const QString text, const QString info_text);
+	void annotations_changed();
 
 public Q_SLOTS:
 	void on_data_saved();
@@ -396,6 +411,7 @@ private:
 	Glib::DateTime acq_start_time_;
 
 	MetadataObjManager metadata_obj_manager_;
+	std::vector<TimeAnnotation> annotations_;
 
 #ifdef ENABLE_FLOW
 	RefPtr<Pipeline> pipeline_;

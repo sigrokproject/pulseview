@@ -236,6 +236,37 @@ A human-readable form has been saved to disk and was written to the log. You may
 <context>
     <name>pv::MainWindow</name>
     <message>
+        <location filename="../pv/mainwindow.cpp" line="716"/>
+        <source>Import &amp;sigrok Capture (.sr)...</source>
+        <translation>Импорт захвата &amp;sigrok (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="726"/>
+        <source>Export &amp;sigrok Capture (.sr)...</source>
+        <translation>Экспорт захвата &amp;sigrok (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="735"/>
+        <source>Export Selected &amp;sigrok Capture (.sr)...</source>
+        <translation>Экспорт выбранного захвата &amp;sigrok (.sr)...</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1338"/>
+        <location filename="../pv/mainwindow.cpp" line="1379"/>
+        <source>Overwrite Saved Annotations?</source>
+        <translation>Перезаписать сохранённые аннотации?</translation>
+    </message>
+    <message>
+        <location filename="../pv/mainwindow.cpp" line="1339"/>
+        <location filename="../pv/mainwindow.cpp" line="1380"/>
+        <source>This capture has saved annotations that will be lost if you proceed.
+
+Consider creating a new session tab to keep this capture and its annotations.</source>
+        <translation>В этом захвате есть сохранённые аннотации, которые будут потеряны при продолжении.
+
+Создайте новую вкладку сессии, чтобы сохранить этот захват и его аннотации.</translation>
+    </message>
+    <message>
         <source>PulseView</source>
         <translatorcomment>Name</translatorcomment>
         <translation type="vanished">PulseView</translation>
@@ -2422,6 +2453,16 @@ Please keep in mind that PulseView may need a restart to display correctly.</sou
 </context>
 <context>
     <name>pv::toolbars::MainBar</name>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="977"/>
+        <source>Export Active Tab Only</source>
+        <translation>Экспорт только активной вкладки</translation>
+    </message>
+    <message>
+        <location filename="../pv/toolbars/mainbar.cpp" line="978"/>
+        <source>This will only export the active capture tab. PulseView2 additions such as annotations will not be saved.</source>
+        <translation>Будет экспортирована только активная вкладка захвата. Дополнения PulseView2, такие как аннотации, не будут сохранены.</translation>
+    </message>
     <message>
         <location filename="../pv/toolbars/mainbar.cpp" line="171"/>
         <source>New &amp;View</source>
