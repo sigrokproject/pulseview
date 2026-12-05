@@ -75,7 +75,7 @@ Viewport::Viewport(View &parent) :
 
 	// Set up settings and event handlers
 	GlobalSettings settings;
-	allow_vertical_dragging_ = settings.value(GlobalSettings::Key_View_AllowVerticalDragging).toBool();
+	allow_vertical_dragging_ = settings.value(GlobalSettings::Key_View_AllowVerticalDragging, false).toBool();
 	hover_measurements_enabled_ = settings.value(GlobalSettings::Key_View_HoverMeasurements, true).toBool();
 
 	GlobalSettings::add_change_handler(this);

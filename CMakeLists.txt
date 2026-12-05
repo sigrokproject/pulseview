@@ -110,7 +110,7 @@ pkg_check_modules(PKGDEPS REQUIRED ${PKGDEPS})
 set(CMAKE_AUTOMOC TRUE)
 
 # Require Qt 6 (>= 6.2).
-set(QT_COMPONENTS Core Gui LinguistTools Widgets Svg)
+set(QT_COMPONENTS Core Gui LinguistTools Network Widgets Svg)
 find_package(Qt6 6.2 COMPONENTS ${QT_COMPONENTS} REQUIRED)
 message(STATUS "Qt version: ${Qt6_VERSION}")
 
@@ -119,11 +119,11 @@ if(WIN32)
 	# https://github.com/mxe/mxe/issues/1642
 	# Not required (and doesn't work) on MSYS2.
 	if(NOT DEFINED ENV{MSYSTEM})
-		pkg_check_modules(QT6ALL REQUIRED Qt6Widgets>=6.2 Qt6Gui>=6.2 Qt6Svg>=6.2)
+		pkg_check_modules(QT6ALL REQUIRED Qt6Widgets>=6.2 Qt6Gui>=6.2 Qt6Network>=6.2 Qt6Svg>=6.2)
 	endif()
 endif()
 
-set(QT_LIBRARIES Qt6::Gui Qt6::Widgets Qt6::Svg)
+set(QT_LIBRARIES Qt6::Gui Qt6::Network Qt6::Widgets Qt6::Svg)
 
 set(BOOSTCOMPS filesystem serialization)
 if(ENABLE_TESTS)
@@ -265,7 +265,7 @@ memaccess_check_unaligned_le(HAVE_UNALIGNED_LITTLE_ENDIAN_ACCESS)
 #-------------------------------------------------------------------------------
 
 set(PV_TITLE PulseView)
-set(PV_VERSION_STRING "1.2.0")
+set(PV_VERSION_STRING "1.2.1")
 
 if(GLIBMM_2_4_FOUND)
 	set(PV_GLIBMM_VERSION ${PKGDEPS_glibmm-2.4_VERSION})

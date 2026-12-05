@@ -43,6 +43,7 @@ struct srd_decoder;
 class QAction;
 class QLabel;
 class QMenu;
+class QNetworkAccessManager;
 class QTemporaryDir;
 class QVBoxLayout;
 
@@ -146,6 +147,7 @@ private Q_SLOTS:
 	void on_settings_clicked();
 	void on_help_shortcuts_triggered();
 	void on_help_about_triggered();
+	void on_help_check_update_triggered();
 
 	void on_session_name_changed();
 	void on_session_device_changed();
@@ -238,6 +240,10 @@ private:
 	// Status bar indicators
 	QLabel *status_device_label_;
 	QLabel *status_state_label_;
+
+	// GitHub update check state
+	QNetworkAccessManager *update_net_manager_;
+	bool update_check_in_progress_;
 };
 
 } // namespace pv

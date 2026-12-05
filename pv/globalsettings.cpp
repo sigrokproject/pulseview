@@ -51,6 +51,7 @@ const QString GlobalSettings::Key_View_ZoomToFitDuringAcq = "View_ZoomToFitDurin
 const QString GlobalSettings::Key_View_ZoomToFitAfterAcq = "View_ZoomToFitAfterAcq";
 const QString GlobalSettings::Key_View_TriggerIsZeroTime = "View_TriggerIsZeroTime";
 const QString GlobalSettings::Key_View_ColoredBG = "View_ColoredBG";
+const QString GlobalSettings::Key_View_ChannelSeparation = "View_ChannelSeparation";
 const QString GlobalSettings::Key_View_StickyScrolling = "View_StickyScrolling";
 const QString GlobalSettings::Key_View_AllowVerticalDragging = "View_AllowVerticalDragging";
 const QString GlobalSettings::Key_View_ShowSamplingPoints = "View_ShowSamplingPoints";
@@ -120,13 +121,17 @@ void GlobalSettings::set_defaults_where_needed()
 	if (!contains(Key_View_ZoomToFitAfterAcq))
 		setValue(Key_View_ZoomToFitAfterAcq, true);
 
-	// Allow vertical dragging by default
+	// Disable vertical dragging by default (channels stay aligned to top)
 	if (!contains(Key_View_AllowVerticalDragging))
-		setValue(Key_View_AllowVerticalDragging, true);
+		setValue(Key_View_AllowVerticalDragging, false);
 
 	// Enable colored trace backgrounds by default
 	if (!contains(Key_View_ColoredBG))
 		setValue(Key_View_ColoredBG, true);
+
+	// Disable channel plot line separation by default
+	if (!contains(Key_View_ChannelSeparation))
+		setValue(Key_View_ChannelSeparation, false);
 
 	// Enable live hover measurements by default
 	if (!contains(Key_View_HoverMeasurements))

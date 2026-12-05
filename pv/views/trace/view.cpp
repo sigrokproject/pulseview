@@ -197,6 +197,8 @@ View::View(Session &session, bool is_main_view, QMainWindow *parent) :
 	GlobalSettings settings;
 	colored_bg_ = settings.value(GlobalSettings::Key_View_ColoredBG).toBool();
 	snap_distance_ = settings.value(GlobalSettings::Key_View_SnapDistance).toInt();
+	allow_vertical_dragging_ = settings.value(
+		GlobalSettings::Key_View_AllowVerticalDragging, false).toBool();
 
 	GlobalSettings::add_change_handler(this);
 
@@ -1500,6 +1502,20 @@ void View::on_setting_changed(const QString &key, const QVariant &value)
 
 	if (key == GlobalSettings::Key_View_SnapDistance)
 		snap_distance_ = settings.value(GlobalSettings::Key_View_SnapDistance).toInt();
+
+	if (key == GlobalSettings::Key_View_AllowVerticalDragging) {
+		allow_vertical_dragging_ = value.toBool();
+		update_scroll();
+		if (!allow_vertical_dragging_)
+			adjust_top_margin();
+	}
+
+	if (key == GlobalSettings::Key_View_ChannelSeparation) {
+		restack_all_trace_tree_items();
+		update_scroll();
+		header_->update();
+		viewport_->update();
+	}
 }
 
 void View::trigger_event(int segment_id, util::Timestamp location)
@@ -1613,13 +1629,32 @@ void View::adjust_top_margin()
 {
 	assert(viewport_);
 
+	const QSize areaSize = viewport_->size();
 	const pair<int, int> extents = v_extents();
 	const int min_offset = extents.first - AnnotationLaneHeight;
 	const int top_margin = owner_visual_v_offset() + min_offset;
 
-	// Never leave empty space above the annotation lane
-	if (top_margin > 0)
-		set_v_offset(min_offset);
+	if (!allow_vertical_dragging_) {
+		// Never leave empty space above the annotation lane
+		if (top_margin > 0)
+			set_v_offset(min_offset);
+		return;
+	}
+
+	const int trace_bottom = owner_visual_v_offset() + extents.second;
+
+	// Do we have empty space at the top while the last trace goes out of screen?
+	if ((top_margin > 0) && (trace_bottom > areaSize.height())) {
+		const int trace_height = extents.second - min_offset;
+
+		// Center everything vertically if there is enough space
+		if (areaSize.height() >= trace_height)
+			set_v_offset(min_offset -
+				((areaSize.height() - trace_height) / 2));
+		else
+			// Remove the top margin to make as many traces fit on screen as possible
+			set_v_offset(min_offset);
+	}
 }
 
 void View::update_scroll()
@@ -1658,8 +1693,7 @@ void View::update_scroll()
 
 	updating_scroll_ = false;
 
-	// Set the vertical scrollbar: keep traces below the annotation lane and only
-	// enable scrolling when total height exceeds viewport height.
+	// Set the vertical scrollbar
 	vscrollbar->setPageStep(areaSize.height());
 	vscrollbar->setSingleStep(max(1, areaSize.height() / 8));
 
@@ -1667,14 +1701,25 @@ void View::update_scroll()
 
 	if (extents.first != extents.second) {
 		const int min_offset = extents.first - AnnotationLaneHeight;
-		const int trace_height = extents.second - min_offset;
-		const int max_offset = max(min_offset,
-			extents.second - areaSize.height());
 
-		vscrollbar->setRange(min_offset, max_offset);
+		if (allow_vertical_dragging_) {
+			int top_margin = ViewScrollMargin;
+			int btm_margin = ViewScrollMargin;
 
-		if (areaSize.height() >= trace_height)
-			set_v_offset(min_offset);
+			vscrollbar->setRange(min_offset - areaSize.height() + top_margin,
+				extents.second - btm_margin);
+		} else {
+			// Keep traces pinned below the annotation lane and only enable
+			// scrolling when total height exceeds viewport height.
+			const int trace_height = extents.second - min_offset;
+			const int max_offset = max(min_offset,
+				extents.second - areaSize.height());
+
+			vscrollbar->setRange(min_offset, max_offset);
+
+			if (areaSize.height() >= trace_height)
+				set_v_offset(min_offset);
+		}
 	} else {
 		vscrollbar->setRange(0, 0);
 	}
@@ -2253,15 +2298,21 @@ void View::signals_changed()
 					signal_map, add_traces);
 
 			// Add the traces to the group
+			const int item_spacing = channel_separation_px();
 			const pair<int, int> prev_v_extents = owner->v_extents();
 			int offset = prev_v_extents.second - prev_v_extents.first;
+			bool has_prev_in_group = (prev_v_extents.first != prev_v_extents.second);
 			for (const shared_ptr<Trace>& trace : new_traces_in_group) {
 				assert(trace);
 				owner->add_child_item(trace);
 
 				const pair<int, int> extents = trace->v_extents();
-				if (trace->enabled())
+				if (trace->enabled()) {
+					if (has_prev_in_group)
+						offset += item_spacing;
+					has_prev_in_group = true;
 					offset += -extents.first;
+				}
 				trace->force_to_v_offset(offset);
 				if (trace->enabled())
 					offset += extents.second;
@@ -2323,7 +2374,10 @@ void View::signals_changed()
 		}
 
 	// Add and position the pending top levels items
-	int offset = std::max(top_padding(), v_extents().second);
+	const int top_item_spacing = channel_separation_px();
+	const pair<int, int> existing_extents = v_extents();
+	bool has_prev_top = (existing_extents.first != existing_extents.second);
+	int offset = std::max(top_padding(), existing_extents.second);
 	for (shared_ptr<TraceTreeItem> item : new_top_level_items) {
 		// items may already have gained an owner when they were added to a group above
 		if (item->owner())
@@ -2334,8 +2388,12 @@ void View::signals_changed()
 		// Position the item after the last item or at the top if there is none
 		const pair<int, int> extents = item->v_extents();
 
-		if (item->enabled())
+		if (item->enabled()) {
+			if (has_prev_top)
+				offset += top_item_spacing;
+			has_prev_top = true;
 			offset += -extents.first;
+		}
 
 		item->force_to_v_offset(offset);
 

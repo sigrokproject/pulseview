@@ -52,7 +52,12 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QInputDialog>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLineEdit>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QPainter>
 #include <QPixmap>
 #include <QStyle>
@@ -62,8 +67,10 @@
 #include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <QVersionNumber>
 #include <QWidget>
 
+#include "config.h"
 #include "mainwindow.hpp"
 
 #include "application.hpp"
@@ -140,7 +147,9 @@ MainWindow::MainWindow(DeviceManager &device_manager, QWidget *parent) :
 #endif
 	menu_action_add_math_(nullptr),
 	status_device_label_(nullptr),
-	status_state_label_(nullptr)
+	status_state_label_(nullptr),
+	update_net_manager_(nullptr),
+	update_check_in_progress_(false)
 {
 	setup_ui();
 	restore_ui_settings();
@@ -1041,6 +1050,10 @@ void MainWindow::setup_menu_bar()
 	act_about->setMenuRole(QAction::AboutRole);
 	act_about->setStatusTip(tr("Show PulseView2 version and library information"));
 	connect(act_about, &QAction::triggered, this, &MainWindow::on_help_about_triggered);
+
+	QAction *const act_check_update = help_menu->addAction(tr("Check for &Update..."));
+	act_check_update->setStatusTip(tr("Check GitHub for a newer release of PulseView2"));
+	connect(act_check_update, &QAction::triggered, this, &MainWindow::on_help_check_update_triggered);
 }
 
 void MainWindow::setup_status_bar()
@@ -1565,6 +1578,85 @@ void MainWindow::on_help_about_triggered()
 	dialogs::Settings dlg(device_manager_, this);
 	dlg.select_about_page();
 	dlg.exec();
+}
+
+void MainWindow::on_help_check_update_triggered()
+{
+	if (update_check_in_progress_)
+		return;
+
+	if (!update_net_manager_)
+		update_net_manager_ = new QNetworkAccessManager(this);
+
+	update_check_in_progress_ = true;
+
+	QNetworkRequest request(QUrl(
+		QStringLiteral("https://api.github.com/repos/mrcodetastic/pulseview2/releases/latest")));
+	request.setHeader(QNetworkRequest::UserAgentHeader,
+		QStringLiteral("PulseView2/%1").arg(QStringLiteral(PV_VERSION_STRING)));
+	request.setRawHeader("Accept", "application/vnd.github+json");
+	request.setTransferTimeout(10000);
+
+	QNetworkReply *reply = update_net_manager_->get(request);
+	connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+		update_check_in_progress_ = false;
+		reply->deleteLater();
+
+		if (reply->error() != QNetworkReply::NoError) {
+			QMessageBox::warning(this, tr("Check for Update"),
+				tr("Unable to check for updates.\n\n%1").arg(reply->errorString()));
+			return;
+		}
+
+		const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+		if (!doc.isObject()) {
+			QMessageBox::warning(this, tr("Check for Update"),
+				tr("Unable to parse release information from GitHub."));
+			return;
+		}
+
+		const QJsonObject obj = doc.object();
+		const QString latest_tag = obj.value(QStringLiteral("tag_name")).toString().trimmed();
+		QString release_url = obj.value(QStringLiteral("html_url")).toString().trimmed();
+		if (release_url.isEmpty())
+			release_url = QStringLiteral("https://github.com/mrcodetastic/pulseview2/releases/latest");
+
+		QString normalized_tag = latest_tag;
+		if (normalized_tag.startsWith(QLatin1Char('v'), Qt::CaseInsensitive))
+			normalized_tag.remove(0, 1);
+
+		const QVersionNumber latest_ver = QVersionNumber::fromString(normalized_tag);
+		if (latest_tag.isEmpty() || latest_ver.isNull()) {
+			QMessageBox::warning(this, tr("Check for Update"),
+				tr("Could not determine the latest release version from GitHub."));
+			return;
+		}
+
+		const QVersionNumber current_ver(PV_VERSION_MAJOR, PV_VERSION_MINOR, PV_VERSION_MICRO);
+		const QString current_str = QStringLiteral(PV_VERSION_STRING);
+
+		if (QVersionNumber::compare(latest_ver, current_ver) > 0) {
+			QMessageBox msg(this);
+			msg.setIcon(QMessageBox::Information);
+			msg.setWindowTitle(tr("Update Available"));
+			msg.setTextFormat(Qt::RichText);
+			msg.setTextInteractionFlags(Qt::TextBrowserInteraction);
+			msg.setText(tr(
+				"<p>A new version of PulseView2 is available!</p>"
+				"<p>Current version: <b>%1</b><br>"
+				"Latest version: <b>%2</b></p>"
+				"<p>Download: <a href=\"%3\">%3</a></p>")
+				.arg(current_str.toHtmlEscaped(),
+					latest_tag.toHtmlEscaped(),
+					release_url.toHtmlEscaped()));
+			msg.setStandardButtons(QMessageBox::Ok);
+			msg.exec();
+		} else {
+			QMessageBox::information(this, tr("No Update Available"),
+				tr("You are running the latest version of PulseView2 (%1).")
+					.arg(current_str));
+		}
+	});
 }
 
 void MainWindow::on_session_name_changed()

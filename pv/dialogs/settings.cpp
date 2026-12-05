@@ -290,6 +290,10 @@ QWidget *Settings::get_view_settings_form(QWidget *parent) const
 		SLOT(on_view_coloredBG_changed(int)));
 	trace_view_layout->addRow(tr("Use colored trace &background"), cb);
 
+	cb = create_checkbox(GlobalSettings::Key_View_ChannelSeparation,
+		SLOT(on_view_channelSeparation_changed(int)));
+	trace_view_layout->addRow(tr("Have separation between channel plot lines"), cb);
+
 	cb = create_checkbox(GlobalSettings::Key_View_ZoomToFitDuringAcq,
 		SLOT(on_view_zoomToFitDuringAcq_changed(int)));
 	trace_view_layout->addRow(tr("Constantly perform &zoom-to-fit during acquisition"), cb);
@@ -682,6 +686,12 @@ void Settings::on_view_coloredBG_changed(int state)
 {
 	GlobalSettings settings;
 	settings.setValue(GlobalSettings::Key_View_ColoredBG, state ? true : false);
+}
+
+void Settings::on_view_channelSeparation_changed(int state)
+{
+	GlobalSettings settings;
+	settings.setValue(GlobalSettings::Key_View_ChannelSeparation, state ? true : false);
 }
 
 void Settings::on_view_stickyScrolling_changed(int state)

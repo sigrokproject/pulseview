@@ -19,6 +19,7 @@
 
 #include <cassert>
 
+#include "pv/globalsettings.hpp"
 #include "tracetreeitem.hpp"
 #include "trace.hpp"
 #include "tracetreeitemowner.hpp"
@@ -110,6 +111,13 @@ pair<int, int> TraceTreeItemOwner::v_extents() const
 	return extents;
 }
 
+int TraceTreeItemOwner::channel_separation_px()
+{
+	GlobalSettings settings;
+	return settings.value(GlobalSettings::Key_View_ChannelSeparation, false).toBool() ?
+		ChannelSeparationPx : 0;
+}
+
 void TraceTreeItemOwner::restack_items()
 {
 	vector<shared_ptr<TraceTreeItem>> items(trace_tree_child_items());
@@ -125,7 +133,9 @@ void TraceTreeItemOwner::restack_items()
 					(bext.first + bext.second) / 2;
 		});
 
+	const int item_spacing = channel_separation_px();
 	int total_offset = top_padding();
+	bool has_prev_enabled = false;
 	for (shared_ptr<TraceTreeItem> r : items) {
 		const pair<int, int> extents = r->v_extents();
 		if (extents.first == 0 && extents.second == 0)
@@ -133,8 +143,12 @@ void TraceTreeItemOwner::restack_items()
 
 		// We position disabled traces, so that they are close to the
 		// animation target positon should they be re-enabled
-		if (r->enabled())
+		if (r->enabled()) {
+			if (has_prev_enabled)
+				total_offset += item_spacing;
+			has_prev_enabled = true;
 			total_offset += -extents.first;
+		}
 
 		if (!r->dragging())
 			r->set_layout_v_offset(total_offset);

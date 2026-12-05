@@ -58,6 +58,7 @@ public:
 	static const QString Key_View_ZoomToFitAfterAcq;
 	static const QString Key_View_TriggerIsZeroTime;
 	static const QString Key_View_ColoredBG;
+	static const QString Key_View_ChannelSeparation;
 	static const QString Key_View_StickyScrolling;
 	static const QString Key_View_AllowVerticalDragging;
 	static const QString Key_View_ShowSamplingPoints;

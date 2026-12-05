@@ -92,6 +92,9 @@ public:
 	 */
 	void remove_child_item(shared_ptr<TraceTreeItem> item);
 
+	static constexpr int ChannelSeparationPx = 5;
+	static int channel_separation_px();
+
 	virtual void restack_items();
 
 	virtual int top_padding() const { return 0; }
