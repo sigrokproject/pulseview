@@ -60,6 +60,10 @@ private:
 		set<const sigrok::Capability *> capabilities,
 		prop::Property::Getter getter, prop::Property::Setter setter,
 		function<QString (Glib::VariantBase)> printer = print_gvariant);
+	void bind_double(const QString &name, const QString &desc, QString suffix,
+		int decimals, boost::optional< pair<double, double> > range,
+		boost::optional<double> step,
+		prop::Property::Getter getter, prop::Property::Setter setter);
 	void bind_int(const QString &name, const QString &desc, QString suffix,
 		boost::optional< pair<int64_t, int64_t> > range,
 		prop::Property::Getter getter, prop::Property::Setter setter,

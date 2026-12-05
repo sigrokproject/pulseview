@@ -24,6 +24,7 @@
 #include "device.hpp"
 
 #include <pv/prop/bool.hpp>
+#include <pv/prop/double.hpp>
 #include <pv/prop/enum.hpp>
 #include <pv/prop/int.hpp>
 
@@ -44,6 +45,7 @@ using sigrok::ConfigKey;
 using sigrok::Error;
 
 using pv::prop::Bool;
+using pv::prop::Double;
 using pv::prop::Enum;
 using pv::prop::Int;
 using pv::prop::Property;
@@ -124,7 +126,19 @@ Device::Device(shared_ptr<sigrok::Configurable> configurable) :
 		case SR_CONF_POWER_OFF:
 		case SR_CONF_AVERAGING:
 		case SR_CONF_CONTINUOUS:
+		case SR_CONF_PEAK_DETECTION:
 			bind_bool(descr, "", get, set);
+			break;
+
+		case SR_CONF_TRIGGER_LEVEL:
+			// No unit suffix: drivers report this key in volts or as a
+			// fraction of the screen height.
+			bind_double(descr, "", "", 3, pair<double, double>(-1000.0, 1000.0), 0.1,
+				get, set);
+			break;
+
+		case SR_CONF_HORIZ_TRIGGERPOS:
+			bind_double(descr, "", "", 2, pair<double, double>(0.0, 1.0), 0.05, get, set);
 			break;
 
 		case SR_CONF_TIMEBASE:
@@ -192,6 +206,16 @@ void Device::bind_enum(const QString &name, const QString &desc,
 		qDebug() << "Error: Listing device key" << name << "failed!";
 		return;
 	}
+}
+
+void Device::bind_double(const QString &name, const QString &desc, QString suffix,
+	int decimals, optional< pair<double, double> > range, optional<double> step,
+	Property::Getter getter, Property::Setter setter)
+{
+	assert(configurable_);
+
+	properties_.push_back(shared_ptr<Property>(new Double(name, desc, decimals,
+		suffix, range, step, getter, setter)));
 }
 
 void Device::bind_int(const QString &name, const QString &desc, QString suffix,
